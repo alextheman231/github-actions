@@ -106,7 +106,7 @@ workflows:
         - 'pnpm/action-setup@v6.1.1'
     '.github/workflows/secret-scan-ci.yml':
         - 'actions/checkout@v7.0.1'
-        - 'gitguardian/ggshield@v1.56.1'
+        - 'gitguardian/ggshield@v1.57.0'
     '.github/workflows/update-dependencies.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/create-github-app-token@v3.4.0'
@@ -175,9 +175,9 @@ dependencies:
         repo_id: 496012378
         uses:
             - 'actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f'
-    'gitguardian/ggshield@v1.56.1':
-        ref: 'v1.56.1'
-        commit: 'sha1-4cccd600fd3890a7aba07fd0a45e483f3099fe70'
+    'gitguardian/ggshield@v1.57.0':
+        ref: 'v1.57.0'
+        commit: 'sha1-aa9a0c3487fd1dc4f883543bddc4da1bc064ac2b'
         owner_id: 27360172
         repo_id: 257326204
     'hashicorp/setup-terraform@v4.0.1':
