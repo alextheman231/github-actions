@@ -9,3 +9,6 @@ minimumReleaseAgeExclude:
   - "alextheman231/github-actions/*"
 overrides:
   typescript: 6.0.3
+permissions:
+  tsdown:
+    skills: false
