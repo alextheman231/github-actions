@@ -92,7 +92,7 @@ jobs:
 
       - name: Use Node.js
         if: ${{ inputs.update_javascript_dependencies == true || inputs.update_pnpm == true || inputs.update_actions == true }}
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: ${{ inputs.node-version }}
           cache: ${{ (inputs.update_pnpm == true || inputs.update_javascript_dependencies == true) && 'pnpm' || null }}
