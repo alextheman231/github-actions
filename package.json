@@ -32,22 +32,22 @@
     "update-dependencies": "pnpm update --latest && pnpm update"
   },
   "devDependencies": {
-    "@alextheman/configs": "1.5.3",
+    "@alextheman/configs": "1.5.4",
     "@types/node": "26.6.11",
     "@typescript-eslint/types": "8.74.0",
-    "alex-c-line": "2.19.0",
+    "alex-c-line": "2.19.1",
     "husky": "9.1.7",
     "markdownlint-cli2": "0.24.2",
-    "oxfmt": "0.80.0",
-    "oxlint": "1.95.0",
+    "oxfmt": "0.81.0",
+    "oxlint": "1.96.0",
     "oxlint-tsgolint": "7.0.2009",
-    "tsdown": "0.23.7",
+    "tsdown": "0.23.8",
     "typescript": "7.0.2"
   },
   "packageManager": "pnpm@12.26.0+sha512.5b4e5e08e703dcbc8bfe091e747d1cf70b3449d96da39137b050cb4904f3eaa4ce3cf9e45fb09a3290a64f03d8e8b370f95b90ef9a937fd00fb39f83348345a9",
   "dependencies": {
     "@actions/core": "3.0.1",
-    "@alextheman/utility": "5.35.0",
+    "@alextheman/utility": "5.36.0",
     "execa": "10.2.1",
     "zod": "4.6.7"
   }
