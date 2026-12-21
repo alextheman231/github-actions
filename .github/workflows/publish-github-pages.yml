@@ -60,13 +60,13 @@ jobs:
         run: pnpm run create-feature-docs
 
       - name: Upload the feature docs
-        uses: actions/upload-pages-artifact@v5.0.0
+        uses: actions/upload-pages-artifact@v5.0.1
         with:
           path: ${{ inputs.path }}
 
       - name: Get alex-up-bot GitHub token
         id: app-token
-        uses: actions/create-github-app-token@v3.4.0
+        uses: actions/create-github-app-token@v3.5.0
         with:
           client-id: ${{ inputs.CLIENT_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
