@@ -35,7 +35,7 @@
     "@alextheman/configs": "1.5.5",
     "@types/node": "26.6.12",
     "@typescript-eslint/types": "8.76.0",
-    "alex-c-line": "2.19.1",
+    "alex-c-line": "2.21.3",
     "husky": "9.1.7",
     "markdownlint-cli2": "0.25.0",
     "oxfmt": "0.83.0",
@@ -52,4 +52,3 @@
     "zod": "4.6.7"
   }
 }
-
