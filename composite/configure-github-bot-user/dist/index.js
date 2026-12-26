@@ -16390,6 +16390,10 @@ function getInput(name, options) {
 	return val.trim();
 }
 // node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js
+function getEnumValues(entries) {
+	const numericValues = Object.values(entries).filter((v) => typeof v === "number");
+	return Object.entries(entries).filter(([k, _]) => numericValues.indexOf(+k) === -1).map(([_, v]) => v);
+}
 function joinValues(array, separator = "|") {
 	return array.map((val) => stringifyPrimitive(val)).join(separator);
 }
@@ -16461,6 +16465,11 @@ function shallowClone(o) {
 	if (o instanceof Set) return new Set(o);
 	return o;
 }
+const propertyKeyTypes = /* @__PURE__*/ new Set([
+	"string",
+	"number",
+	"symbol"
+]);
 function escapeRegex(str) {
 	return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -18406,6 +18415,27 @@ function handleTupleResults(itemResults, final, items, input, optoutStart) {
 	else break;
 	return final;
 }
+const $ZodEnum = /*@__PURE__*/ $constructor("$ZodEnum", (inst, def) => {
+	$ZodType.init(inst, def);
+	const values = getEnumValues(def.entries);
+	const valuesSet = new Set(values);
+	inst._zod.values = valuesSet;
+	defineLazyInternal(inst, "pattern", (zod) => {
+		const patternValues = getEnumValues(zod.def.entries).filter((k) => propertyKeyTypes.has(typeof k));
+		return new RegExp(patternValues.length ? `^(${patternValues.map((o) => escapeRegex(o.toString())).join("|")})$` : "^[^\\s\\S]$");
+	});
+	inst._zod.parse = (payload, _ctx) => {
+		const input = payload.value;
+		if (valuesSet.has(input)) return payload;
+		payload.issues.push({
+			code: "invalid_value",
+			values,
+			input,
+			inst
+		});
+		return payload;
+	};
+});
 const $ZodTransform = /*@__PURE__*/ $constructor("$ZodTransform", (inst, def) => {
 	$ZodType.init(inst, def);
 	inst._zod.optin = "optional";
@@ -20127,6 +20157,16 @@ const numberProcessor = (schema, ctx, _json, params) => {
 const dateProcessor = (schema, ctx, json, params) => {
 	handleUnrepresentable(schema, ctx, json, params, "Date cannot be represented in JSON Schema");
 };
+const enumProcessor = (schema, _ctx, json, _params) => {
+	const values = getEnumValues(schema._zod.def.entries);
+	if (values.length === 0) {
+		json.not = {};
+		return;
+	}
+	if (values.every((v) => typeof v === "number")) json.type = "number";
+	if (values.every((v) => typeof v === "string")) json.type = "string";
+	json.enum = values;
+};
 const customProcessor = (schema, ctx, json, params) => {
 	handleUnrepresentable(schema, ctx, json, params, "Custom types cannot be represented in JSON Schema");
 };
@@ -20977,6 +21017,44 @@ function tuple(items, _paramsOrRest, _params) {
 		items,
 		rest: hasRest ? _paramsOrRest : null,
 		...normalizeParams(hasRest ? _params : _paramsOrRest)
+	});
+}
+const ZodEnum = /*@__PURE__*/ $constructor("ZodEnum", (inst, def) => {
+	$ZodEnum.init(inst, def);
+	ZodType.init(inst, def);
+	inst._zod.processJSONSchema = (ctx, json, params) => enumProcessor(inst, ctx, json, params);
+	inst.enum = def.entries;
+	inst.options = [...inst._zod.values];
+	const keys = new Set(Object.keys(def.entries));
+	inst.extract = (values, params) => {
+		const newEntries = {};
+		for (const value of values) if (keys.has(value)) newEntries[value] = def.entries[value];
+		else throw new Error(`Key ${value} not found in enum`);
+		return new ZodEnum({
+			...def,
+			checks: [],
+			...normalizeParams(params),
+			entries: newEntries
+		});
+	};
+	inst.exclude = (values, params) => {
+		const newEntries = { ...def.entries };
+		for (const value of values) if (keys.has(value)) delete newEntries[value];
+		else throw new Error(`Key ${value} not found in enum`);
+		return new ZodEnum({
+			...def,
+			checks: [],
+			...normalizeParams(params),
+			entries: newEntries
+		});
+	};
+});
+function _enum(values, params) {
+	const entries = Array.isArray(values) ? Object.fromEntries(values.map((v) => [v, v])) : values;
+	return new ZodEnum({
+		type: "enum",
+		entries,
+		...normalizeParams(params)
 	});
 }
 const ZodTransform = /*@__PURE__*/ $constructor("ZodTransform", (inst, def) => {
@@ -23179,11 +23257,21 @@ P[Symbol.toStringTag] = "Decimal";
 var Decimal = P.constructor = clone(DEFAULTS);
 LN10 = new Decimal(LN10);
 PI = new Decimal(PI);
-// node_modules/.pnpm/@alextheman+utility@5.36.0_zod@4.6.7/node_modules/@alextheman/utility/dist/index.js
+// node_modules/.pnpm/@alextheman+utility@6.0.1_zod@4.6.7/node_modules/@alextheman/utility/dist/index.js
 const FILE_PATH_REGEX_PATTERN = String.raw`(?<directory>.+)[\/\\](?<base>[^\/\\]+)`;
 RegExp(`^${FILE_PATH_REGEX_PATTERN}$`);
 new RegExp(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`);
-const VERSION_NUMBER_REGEX_PATTERN = String.raw`(?:v)?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)`;
+const PreReleaseType = {
+	ALPHA: "alpha",
+	BETA: "beta",
+	RC: "rc"
+};
+const preReleaseOrder = {
+	rc: 3,
+	beta: 2,
+	alpha: 1
+};
+const VERSION_NUMBER_REGEX_PATTERN = String.raw`(?:v)?(?<major>0|[1-9]\d*)\.(?<minor>0|[1-9]\d*)\.(?<patch>0|[1-9]\d*)(?:-(?<preReleaseType>${Object.values(PreReleaseType).join("|")})\.(?<preReleaseNumber>0|[1-9]\d*))?`;
 const VERSION_NUMBER_REGEX = RegExp(`^${VERSION_NUMBER_REGEX_PATTERN}$`);
 function checkCaughtError(error, check, options) {
 	if (check(error)) {
@@ -23305,7 +23393,7 @@ var CodeError = class CodeError extends Error {
 * @template DataType The type of the data that caused the error.
 * @template ErrorCode The type of the standardised error code.
 */
-var DataError$1 = class DataError$1 extends CodeError {
+var DataError = class DataError extends CodeError {
 	data;
 	/**
 	* @param data - The data that caused the error.
@@ -23329,7 +23417,7 @@ var DataError$1 = class DataError$1 extends CodeError {
 	* @returns `true` if the input is a DataError, and `false` otherwise. The type of the input will also be narrowed down to DataError if `true`.
 	*/
 	static check(input) {
-		if (input instanceof DataError$1) return true;
+		if (input instanceof DataError) return true;
 		return containsKeys(input, [
 			"data",
 			"code",
@@ -23424,16 +23512,16 @@ var DataError$1 = class DataError$1 extends CodeError {
 */
 function range(start, stop, step = 1) {
 	const numbers = [];
-	if (step === 0) throw new DataError$1({ step }, "ZERO_STEP_SIZE", "Step size cannot be zero.");
+	if (step === 0) throw new DataError({ step }, "ZERO_STEP_SIZE", "Step size cannot be zero.");
 	else if (step > 0) {
-		if (start > stop) throw new DataError$1({
+		if (start > stop) throw new DataError({
 			start,
 			stop,
 			step
 		}, "INVALID_BOUNDARIES", "The starting value cannot be bigger than the final value if step is positive");
 		for (let i = start; i < stop; i += step) numbers.push(i);
 	} else if (step < 0) {
-		if (start < stop) throw new DataError$1({
+		if (start < stop) throw new DataError({
 			start,
 			stop,
 			step
@@ -23441,6 +23529,22 @@ function range(start, stop, step = 1) {
 		for (let i = start; i > stop; i += step) numbers.push(i);
 	}
 	return numbers;
+}
+/**
+* Asserts that a given input is not `undefined`, and throws a DataError if it does.
+*
+* If no error is thrown from this, the input type gets narrowed down to not include `undefined`.
+*
+* @category Type Assertions
+*
+* @template InputType The type of the input.
+*
+* @param input - The input to assert against.
+*
+* @throws {DataError} If the input is `undefined`.
+*/
+function assertNotUndefined(input) {
+	if (input === void 0) throw new DataError({ input }, "UNDEFINED_INPUT", "Expected the input not to be undefined");
 }
 /**
 * Determines if the given input is a non-nullable object, narrowing the type down as such if it is
@@ -23549,33 +23653,180 @@ function paralleliseArrays(firstArray, secondArray) {
 function parseIntStrict(string, radix) {
 	const trimmedString = string.trim();
 	const maxAllowedAlphabeticalCharacter = radix && radix > 10 && radix <= 36 ? String.fromCharCode(87 + radix - 1) : void 0;
-	if (!(radix && radix > 10 && radix <= 36 ? new RegExp(`^[+-]?[0-9a-${maxAllowedAlphabeticalCharacter}]+$`, "i") : /^[+-]?\d+$/).test(trimmedString)) throw new DataError$1(radix ? {
+	if (!(radix && radix > 10 && radix <= 36 ? new RegExp(`^[+-]?[0-9a-${maxAllowedAlphabeticalCharacter}]+$`, "i") : /^[+-]?\d+$/).test(trimmedString)) throw new DataError(radix ? {
 		string,
 		radix
 	} : { string }, "INTEGER_PARSING_ERROR", `Only numeric values${radix && radix > 10 && radix <= 36 ? ` or character${radix !== 11 ? "s" : ""} A${radix !== 11 ? `-${maxAllowedAlphabeticalCharacter?.toUpperCase()} ` : " "}` : " "}are allowed.`);
 	if (radix && radix < 10 && trimmedString.replace(/^[+-]/, "").split("").some((character) => {
 		return parseInt(character) >= radix;
-	})) throw new DataError$1({
+	})) throw new DataError({
 		string,
 		radix
 	}, "INTEGER_PARSING_ERROR", "Value contains one or more digits outside of the range of the given radix.");
 	const parseIntResult = parseInt(trimmedString, radix);
-	if (isNaN(parseIntResult)) throw new DataError$1({ string }, "INTEGER_PARSING_ERROR", "Value is not a valid integer.");
+	if (isNaN(parseIntResult)) throw new DataError({ string }, "INTEGER_PARSING_ERROR", "Value is not a valid integer.");
 	return parseIntResult;
 }
+function _parseZodSchema(parsedResult, input, onError) {
+	if (!parsedResult.success) {
+		if (onError) {
+			if (onError instanceof Error) throw onError;
+			else if (typeof onError === "function") {
+				const evaluatedError = onError(parsedResult.error);
+				if (evaluatedError instanceof Error) throw evaluatedError;
+			}
+		}
+		throw new DataError({
+			input,
+			issues: parsedResult.error.issues
+		}, "ZOD_ERROR", `\n\n${prettifyError(parsedResult.error)}\n`);
+	}
+	return parsedResult.data;
+}
+function parseZodSchema(schema, input, onError) {
+	return _parseZodSchema(schema.safeParse(input), input, onError);
+}
+async function parseZodSchemaAsync(schema, input, onError) {
+	return _parseZodSchema(await schema.safeParseAsync(input), input, onError);
+}
+const zodDecimal = preprocess((input) => {
+	if (input instanceof Decimal) return input;
+	if (typeof input === "number" || typeof input === "string") try {
+		return new Decimal(input);
+	} catch {
+		return input;
+	}
+	return input;
+}, _instanceof(Decimal));
+function zodFieldWrapper(schema) {
+	return string().trim().transform((value) => {
+		return value === "" ? null : value;
+	}).pipe(schema);
+}
+const az = {
+	field: zodFieldWrapper,
+	fieldNumber: () => {
+		return number();
+	},
+	versionNumber: () => {
+		return zodVersionNumber;
+	},
+	fieldDate: () => {
+		return date();
+	},
+	decimal: () => {
+		return zodDecimal;
+	},
+	/**
+	* Perform operations based on a given schema.
+	*
+	* @template SchemaType - The Zod schema type.
+	*
+	* @param schema - The schema to use.
+	*
+	* @returns An object containing methods to act on the input schema.
+	*/
+	with: (schema) => {
+		return {
+			/**
+			* An alternative to zodSchema.parse() that can be used to strictly parse Zod schemas.
+			*
+			* NOTE: Use `parseZodSchemaAsync` if your schema includes an asynchronous function.
+			*
+			* @template ErrorType - The type of error to throw on invalid data.
+			*
+			* @param input - The data to parse.
+			* @param onError - A custom error to throw on invalid data (defaults to `DataError`). May either be the error itself, or a function that returns the error or nothing. If nothing is returned, the default error is thrown instead.
+			*
+			* @throws {DataErrorCode} If the given data cannot be parsed according to the schema.
+			*
+			* @returns The parsed data from the Zod schema.
+			*/
+			parse: (input, error) => {
+				return parseZodSchema(schema, input, error);
+			},
+			/**
+			* An alternative function to zodSchema.parseAsync() that can be used to strictly parse asynchronous Zod schemas.
+			*
+			* @template ErrorType - The type of error to throw on invalid data.
+			*
+			* @param input - The data to parse.
+			* @param onError - A custom error to throw on invalid data (defaults to `DataError`). May either be the error itself, or a function that returns the error or nothing. If nothing is returned, the default error is thrown instead.
+			*
+			* @throws {DataError} If the given data cannot be parsed according to the schema.
+			*
+			* @returns The parsed data from the Zod schema.
+			*/
+			parseAsync: async (input, error) => {
+				return await parseZodSchemaAsync(schema, input, error);
+			}
+		};
+	}
+};
+var PreReleaseDataClass = class {
+	/** The pre-release type. Can be one of `alpha`, `beta`, or `rc`. */
+	type;
+	/** The pre-release number. */
+	number;
+	#major;
+	#minor;
+	#patch;
+	constructor({ major, minor, patch }, { type, number }) {
+		this.#major = major;
+		this.#minor = minor;
+		this.#patch = patch;
+		this.type = type;
+		this.number = number;
+	}
+	/**
+	* Advances the pre-release version type, according to the following:
+	*
+	* - `alpha` gets advanced to `beta`.
+	* - `beta` gets advanced to `rc`.
+	* - `rc` gets advanced to `patch`, and is therefore considered stable.
+	*
+	* @returns A new `VersionNumber` instance with the advancement applied.
+	*/
+	advance() {
+		switch (this.type) {
+			case "alpha": return new VersionNumber([
+				this.#major,
+				this.#minor,
+				this.#patch,
+				"beta",
+				0
+			]);
+			case "beta": return new VersionNumber([
+				this.#major,
+				this.#minor,
+				this.#patch,
+				"rc",
+				0
+			]);
+			case "rc": return new VersionNumber([
+				this.#major,
+				this.#minor,
+				this.#patch
+			]);
+			default: throw this.type;
+		}
+	}
+};
 /**
 * Represents a software version number, considered to be made up of a major, minor, and patch part.
 *
 * @category Types
 */
 var VersionNumber = class VersionNumber {
-	static NON_NEGATIVE_TUPLE_ERROR = "Input array must be a tuple of three non-negative integers.";
+	static NON_NEGATIVE_TUPLE_ERROR = "Input array must be a tuple of three non-negative integers, along with an optional pre-release type and number as the respective fourth and fifth items.";
 	/** The major number. Increments when a feature is removed or changed in a way that is not backwards-compatible with the previous release. */
 	major = 0;
 	/** The minor number. Increments when a new feature is added/deprecated and is expected to be backwards-compatible with the previous release. */
 	minor = 0;
 	/** The patch number. Increments when the next release is fixing a bug or doing a small refactor that should not be noticeable in practice. */
 	patch = 0;
+	/** The pre-release data if it is a pre-release. If there is no pre-release data this will be `null`. */
+	preRelease = null;
 	/**
 	* @param input - The input to create a new instance of `VersionNumber` from.
 	*/
@@ -23584,27 +23835,53 @@ var VersionNumber = class VersionNumber {
 			this.major = input.major;
 			this.minor = input.minor;
 			this.patch = input.patch;
+			this.preRelease = input.preRelease;
 		} else if (typeof input === "string") {
-			if (!VERSION_NUMBER_REGEX.test(input)) throw new DataError$1({ input }, "INVALID_VERSION", `"${input}" is not a valid version number. Version numbers must be of the format "X.Y.Z" or "vX.Y.Z", where X, Y, and Z are non-negative integers.`);
-			const [major, minor, patch] = VersionNumber.formatString(input, { omitPrefix: true }).split(".").map((number) => {
-				return parseIntStrict(number);
+			const result = VERSION_NUMBER_REGEX.exec(input);
+			if (result === null) throw new DataError({ input }, "INVALID_VERSION", `"${input}" is not a valid version number. Version numbers must be of the format "X.Y.Z", "vX.Y.Z", "X.Y.Z-(alpha|beta|rc).A", or "vX.Y.Z-(alpha|beta|rc).A" where X, Y, Z, and A are non-negative integers.`);
+			assertNotUndefined(result.groups);
+			const { major, minor, patch, preReleaseType, preReleaseNumber } = result.groups;
+			this.major = parseIntStrict(major);
+			this.minor = parseIntStrict(minor);
+			this.patch = parseIntStrict(patch);
+			if (preReleaseType && !preReleaseNumber || preReleaseNumber && !preReleaseType) throw new DataError({ input }, "INVALID_PRE_RELEASE_DATA", "If it is a pre-release version, both the pre-release type and pre-release number must be present.");
+			if (preReleaseNumber && preReleaseType) this.preRelease = new PreReleaseDataClass(this, {
+				type: az.with(_enum(PreReleaseType)).parse(preReleaseType),
+				number: parseIntStrict(preReleaseNumber)
 			});
-			this.major = major;
-			this.minor = minor;
-			this.patch = patch;
 		} else if (Array.isArray(input)) {
-			if (input.length !== 3) throw new DataError$1({ input }, "INVALID_LENGTH", VersionNumber.NON_NEGATIVE_TUPLE_ERROR);
-			const [major, minor, patch] = input.map((number) => {
-				const parsedInteger = parseIntStrict(number?.toString());
-				if (parsedInteger < 0) throw new DataError$1({ input }, "NEGATIVE_INPUTS", VersionNumber.NON_NEGATIVE_TUPLE_ERROR);
-				return parsedInteger;
-			});
-			this.major = major;
-			this.minor = minor;
-			this.patch = patch;
-		} else throw new DataError$1({ input }, "INVALID_INPUT", normaliseIndents`
+			function parseVersionNumberPart(rawNumber) {
+				return az.with(int().nonnegative()).parse(rawNumber, (error) => {
+					if (error.issues.map((issue) => {
+						return issue.code;
+					}).includes("too_small")) return new DataError({ input }, "NEGATIVE_INPUTS", VersionNumber.NON_NEGATIVE_TUPLE_ERROR);
+					else return new DataError({ input }, "INTEGER_PARSING_ERROR", VersionNumber.NON_NEGATIVE_TUPLE_ERROR);
+				});
+			}
+			if (input.length === 3) {
+				const [major, minor, patch] = input.map(parseVersionNumberPart);
+				this.major = major;
+				this.minor = minor;
+				this.patch = patch;
+			} else if (input.length === 5) {
+				const [rawMajor, rawMinor, rawPatch, rawPreReleaseType, rawPreReleaseNumber] = input;
+				this.major = parseVersionNumberPart(rawMajor);
+				this.minor = parseVersionNumberPart(rawMinor);
+				this.patch = parseVersionNumberPart(rawPatch);
+				this.preRelease = new PreReleaseDataClass(this, {
+					type: az.with(_enum(PreReleaseType)).parse(rawPreReleaseType),
+					number: parseVersionNumberPart(rawPreReleaseNumber)
+				});
+			} else throw new DataError({ input }, "INVALID_LENGTH", VersionNumber.NON_NEGATIVE_TUPLE_ERROR);
+		} else throw new DataError({ input }, "INVALID_INPUT", normaliseIndents`
         The provided input can not be parsed into a valid version number.
-        Expected either a string of format X.Y.Z or vX.Y.Z, a tuple of three numbers, or another \`VersionNumber\` instance.
+        Expected one of the following:
+         - A string of format \`X.Y.Z\`.
+         - A string of format \`vX.Y.Z\`.
+         - A string of format \`vX.Y.Z-(${Object.values(PreReleaseType).join("|")}).A\`, not including the brackets.
+         - A tuple of three numbers.
+         - A tuple of three numbers, followed by a pre-release type and pre-release number.
+         - Another \`VersionNumber\` instance.
       `);
 	}
 	/**
@@ -23613,6 +23890,7 @@ var VersionNumber = class VersionNumber {
 	* @returns Either `"major"`, `"minor"`, or `"patch"`, depending on the version type.
 	*/
 	get type() {
+		if (this.preRelease !== null) return VersionType.PRE_RELEASE;
 		if (this.minor === 0 && this.patch === 0) return VersionType.MAJOR;
 		if (this.patch === 0) return VersionType.MINOR;
 		return VersionType.PATCH;
@@ -23636,6 +23914,15 @@ var VersionNumber = class VersionNumber {
 		else if (first.minor < second.minor) return -1;
 		if (first.patch > second.patch) return 1;
 		else if (first.patch < second.patch) return -1;
+		if (first.preRelease === null && second.preRelease !== null) return 1;
+		else if (first.preRelease !== null && second.preRelease === null) return -1;
+		else if (first.preRelease !== null && second.preRelease !== null) {
+			if (preReleaseOrder[first.preRelease.type] === preReleaseOrder[second.preRelease.type]) {
+				if (first.preRelease.number > second.preRelease.number) return 1;
+				else if (first.preRelease.number < second.preRelease.number) return -1;
+			} else if (preReleaseOrder[first.preRelease.type] > preReleaseOrder[second.preRelease.type]) return 1;
+			else if (preReleaseOrder[first.preRelease.type] < preReleaseOrder[second.preRelease.type]) return -1;
+		}
 		return 0;
 	}
 	/**
@@ -23660,7 +23947,10 @@ var VersionNumber = class VersionNumber {
 		let baseOutput = `${this.major}`;
 		if (!options?.omitMinor) {
 			baseOutput += `.${this.minor}`;
-			if (!options?.omitPatch) baseOutput += `.${this.patch}`;
+			if (!options?.omitPatch) {
+				baseOutput += `.${this.patch}`;
+				if (!options?.omitPreRelease && this.preRelease !== null) baseOutput += `-${this.preRelease.type}.${this.preRelease.number}`;
+			}
 		}
 		return VersionNumber.formatString(baseOutput, { omitPrefix: options?.omitPrefix });
 	}
@@ -23676,7 +23966,7 @@ var VersionNumber = class VersionNumber {
 	* @returns A new instance of `VersionNumber` with the increment applied.
 	*/
 	increment(incrementType, incrementAmount = 1) {
-		const incrementBy = parseIntStrict(String(incrementAmount));
+		const incrementBy = az.with(int()).parse(incrementAmount);
 		try {
 			switch (incrementType) {
 				case "major": return new VersionNumber([
@@ -23694,12 +23984,21 @@ var VersionNumber = class VersionNumber {
 					this.minor,
 					this.patch + incrementBy
 				]);
+				case "pre-release":
+					if (this.preRelease === null) throw new DataError({ currentVersion: this.toString() }, "NOT_PRE_RELEASE", "Cannot increment the pre-release number because this is not a pre-release version.");
+					return new VersionNumber([
+						this.major,
+						this.minor,
+						this.patch,
+						this.preRelease.type,
+						this.preRelease.number + incrementBy
+					]);
 				default: throw incrementType;
 			}
 		} catch (error) {
-			if (DataError$1.checkWithCode(error, "NEGATIVE_INPUTS")) throw new DataError$1({
+			if (DataError.checkWithCode(error, "NEGATIVE_INPUTS")) throw new DataError({
 				currentVersion: this.toString(),
-				calculatedRawVersion: `v${error.data.input.join(".")}`,
+				calculatedRawVersion: `v${error.data.input.length === 3 ? error.data.input.join(".") : `${error.data.input[0]}.${error.data.input[1]}.${error.data.input[2]}-${error.data.input[3]}.${error.data.input[4]}`}`,
 				incrementAmount
 			}, "NEGATIVE_VERSION", "Cannot apply this increment amount as it would lead to a negative version number.");
 			else throw error;
@@ -23733,7 +24032,7 @@ var VersionNumber = class VersionNumber {
 	* @returns A stringified representation of the current version number, prefixed with `v`.
 	*/
 	[Symbol.toPrimitive](hint) {
-		if (hint === "number") throw new DataError$1({ thisVersion: this.toString() }, "INVALID_COERCION", "VersionNumber cannot be coerced to a number type.");
+		if (hint === "number") throw new DataError({ thisVersion: this.toString() }, "INVALID_COERCION", "VersionNumber cannot be coerced to a number type.");
 		return this.toString();
 	}
 	/**
@@ -23750,7 +24049,7 @@ var VersionNumber = class VersionNumber {
 	* @returns A stringified representation of the current version number with the prefix.
 	*/
 	toString() {
-		const rawString = `${this.major}.${this.minor}.${this.patch}`;
+		const rawString = this.preRelease === null ? `${this.major}.${this.minor}.${this.patch}` : `${this.major}.${this.minor}.${this.patch}-${this.preRelease.type}.${this.preRelease.number}`;
 		return VersionNumber.formatString(rawString, { omitPrefix: false });
 	}
 };
@@ -23761,109 +24060,17 @@ const zodVersionNumber = union([
 		number$1(),
 		number$1()
 	]),
+	tuple([
+		number$1(),
+		number$1(),
+		number$1(),
+		_enum(PreReleaseType),
+		number$1()
+	]),
 	_instanceof(VersionNumber)
 ]).transform((rawVersionNumber) => {
 	return new VersionNumber(rawVersionNumber);
 });
-function _parseZodSchema(parsedResult, input, onError) {
-	if (!parsedResult.success) {
-		if (onError) {
-			if (onError instanceof Error) throw onError;
-			else if (typeof onError === "function") {
-				const evaluatedError = onError(parsedResult.error);
-				if (evaluatedError instanceof Error) throw evaluatedError;
-			}
-		}
-		throw new DataError$1({
-			input,
-			issues: parsedResult.error.issues
-		}, "ZOD_ERROR", `\n\n${prettifyError(parsedResult.error)}\n`);
-	}
-	return parsedResult.data;
-}
-/**
-* An alternative function to zodSchema.parse() that can be used to strictly parse Zod schemas.
-*
-* NOTE: Use `parseZodSchemaAsync` if your schema includes an asynchronous function.
-*
-* @category Parsers
-*
-* @deprecated Please use `az.with(schema).parse(input)` instead.
-*
-* @template SchemaType - The Zod schema type.
-* @template ErrorType - The type of error to throw on invalid data.
-*
-* @param schema - The Zod schema to use in parsing.
-* @param input - The data to parse.
-* @param onError - A custom error to throw on invalid data (defaults to `DataError`). May either be the error itself, or a function that returns the error or nothing. If nothing is returned, the default error is thrown instead.
-*
-* @throws {DataErrorCode} If the given data cannot be parsed according to the schema.
-*
-* @returns The parsed data from the Zod schema.
-*/
-function parseZodSchema(schema, input, onError) {
-	return _parseZodSchema(schema.safeParse(input), input, onError);
-}
-/**
-* An alternative function to zodSchema.parseAsync() that can be used to strictly parse asynchronous Zod schemas.
-*
-* @category Parsers
-*
-* @deprecated Please use `az.with(schema).parseAsync(input)` instead.
-*
-* @template SchemaType - The Zod schema type.
-* @template ErrorType - The type of error to throw on invalid data.
-*
-* @param schema - The Zod schema to use in parsing.
-* @param input - The data to parse.
-* @param onError - A custom error to throw on invalid data (defaults to `DataError`). May either be the error itself, or a function that returns the error or nothing. If nothing is returned, the default error is thrown instead.
-*
-* @throws {DataError} If the given data cannot be parsed according to the schema.
-*
-* @returns The parsed data from the Zod schema.
-*/
-async function parseZodSchemaAsync(schema, input, onError) {
-	return _parseZodSchema(await schema.safeParseAsync(input), input, onError);
-}
-const zodDecimal = preprocess((input) => {
-	if (input instanceof Decimal) return input;
-	if (typeof input === "number" || typeof input === "string") try {
-		return new Decimal(input);
-	} catch {
-		return input;
-	}
-	return input;
-}, _instanceof(Decimal));
-function zodFieldWrapper(schema) {
-	return string().trim().transform((value) => {
-		return value === "" ? null : value;
-	}).pipe(schema);
-}
-const az = {
-	field: zodFieldWrapper,
-	fieldNumber: () => {
-		return number();
-	},
-	versionNumber: () => {
-		return zodVersionNumber;
-	},
-	fieldDate: () => {
-		return date();
-	},
-	decimal: () => {
-		return zodDecimal;
-	},
-	with: (schema) => {
-		return {
-			parse: (input, error) => {
-				return parseZodSchema(schema, input, error);
-			},
-			parseAsync: async (input, error) => {
-				return await parseZodSchemaAsync(schema, input, error);
-			}
-		};
-	}
-};
 /**
 * Represents the three common software version types.
 *
@@ -23872,7 +24079,8 @@ const az = {
 const VersionType = {
 	MAJOR: "major",
 	MINOR: "minor",
-	PATCH: "patch"
+	PATCH: "patch",
+	PRE_RELEASE: "pre-release"
 };
 /**
 * Returns the result of interpolating a template string when given the strings and interpolations separately.
@@ -23960,7 +24168,6 @@ function normaliseIndents(first, ...args) {
 	const options = typeof args[args.length - 1] === "object" && !Array.isArray(args[args.length - 1]) ? args.pop() : {};
 	return reduceLines(interpolate(strings, ...[...args]).split("\n"), options);
 }
-String.raw`^(?:v)?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$`;
 // node_modules/.pnpm/is-plain-obj@4.1.0/node_modules/is-plain-obj/index.js
 function isPlainObject(value) {
 	if (typeof value !== "object" || value === null) return false;

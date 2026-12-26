@@ -192,8 +192,8 @@ importers:
         specifier: 3.0.1
         version: 3.0.1
       '@alextheman/utility':
-        specifier: 5.36.0
-        version: 5.36.0(zod@4.6.7)
+        specifier: 6.0.1
+        version: 6.0.1(zod@4.6.7)
       execa:
         specifier: 10.2.1
         version: 10.2.1
@@ -202,8 +202,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@alextheman/configs':
-        specifier: 1.5.4
-        version: 1.5.4(oxfmt@0.83.0)(oxlint-tsgolint@7.1.2000)(oxlint@1.98.0(oxlint-tsgolint@7.1.2000))(zod@4.6.7)
+        specifier: 1.5.5
+        version: 1.5.5(oxfmt@0.83.0)(oxlint-tsgolint@7.1.2000)(oxlint@1.98.0(oxlint-tsgolint@7.1.2000))(zod@4.6.7)
       '@types/node':
         specifier: 26.6.12
         version: 26.6.12
@@ -249,8 +249,8 @@ packages:
   '@actions/io@3.0.2':
     resolution: {integrity: sha512-nRBchcMM+QK1pdjO7/idu86rbJI5YHUKCvKs0KxnSYbVe3F51UfGxuZX4Qy/fWlp6l7gWFwIkrOzN+oUK03kfw==}
 
-  '@alextheman/configs@1.5.4':
-    resolution: {integrity: sha512-JBAIPVY86LunTBvGSVQNkNAcpsjipWbF1rK9m2RFWgPlSghBT2GAZtEQZFdmbF2fHhSe3pZYxnukvlxZ14u1Lw==}
+  '@alextheman/configs@1.5.5':
+    resolution: {integrity: sha512-A4kTfQAwCaeBKXBYxkNEYrJrrTL18pcgpzkvvfqa9dbDru6NO1Vv3oTVUW22GZBmHFwOkFBU/3EPycBH4BrQmQ==}
     peerDependencies:
       oxfmt: '>=0.79.0'
       oxlint: '>=1.94.0'
@@ -263,14 +263,14 @@ packages:
       oxlint-tsgolint:
         optional: true
 
-  '@alextheman/utility@5.32.2':
-    resolution: {integrity: sha512-zRTyQJ+sm73xbsB1Uk8Dxq3e14327HRAPy/idFU/J54o2n1LsAyN6fXU+xKpXdRW56CLWHl342tcRfl1SDxyTw==}
+  '@alextheman/utility@5.36.0':
+    resolution: {integrity: sha512-frkOW56ZaaZ3WeZ43FMr7jzNg3Ybpn1WL3AZe8/kcSmkNnhxSjFMYjt2Tvx0oYY3B8Ea0reJw+UNaFv5w4vrSA==}
     engines: {node: '>=22.3.0'}
     peerDependencies:
       zod: '>=4.6.6'
 
-  '@alextheman/utility@5.36.0':
-    resolution: {integrity: sha512-frkOW56ZaaZ3WeZ43FMr7jzNg3Ybpn1WL3AZe8/kcSmkNnhxSjFMYjt2Tvx0oYY3B8Ea0reJw+UNaFv5w4vrSA==}
+  '@alextheman/utility@6.0.1':
+    resolution: {integrity: sha512-Z9HmNeNr3qlZlxDvvGTVOvY7jIXEsrwQeqlExLXMljcUT52ob9fza0zOTvdhiO+9OC2YDOtIlYectLno1SoyeA==}
     engines: {node: '>=22.3.0'}
     peerDependencies:
       zod: '>=4.6.6'
@@ -1695,9 +1695,9 @@ snapshots:
 
   '@actions/io@3.0.2': {}
 
-  '@alextheman/configs@1.5.4(oxfmt@0.83.0)(oxlint-tsgolint@7.1.2000)(oxlint@1.98.0(oxlint-tsgolint@7.1.2000))(zod@4.6.7)':
+  '@alextheman/configs@1.5.5(oxfmt@0.83.0)(oxlint-tsgolint@7.1.2000)(oxlint@1.98.0(oxlint-tsgolint@7.1.2000))(zod@4.6.7)':
     dependencies:
-      '@alextheman/utility': 5.32.2(zod@4.6.7)
+      '@alextheman/utility': 5.36.0(zod@4.6.7)
     optionalDependencies:
       oxfmt: 0.83.0
       oxlint: 1.98.0(oxlint-tsgolint@7.1.2000)
@@ -1705,13 +1705,14 @@ snapshots:
     transitivePeerDependencies:
       - zod
 
-  '@alextheman/utility@5.32.2(zod@4.6.7)':
+  '@alextheman/utility@5.36.0(zod@4.6.7)':
     dependencies:
+      decimal.js: 10.6.0
       dotenv: 18.0.10
       execa: 10.2.1
       zod: 4.6.7
 
-  '@alextheman/utility@5.36.0(zod@4.6.7)':
+  '@alextheman/utility@6.0.1(zod@4.6.7)':
     dependencies:
       decimal.js: 10.6.0
       dotenv: 18.0.10

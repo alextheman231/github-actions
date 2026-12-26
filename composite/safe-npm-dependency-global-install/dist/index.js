@@ -23540,15 +23540,25 @@ P[Symbol.toStringTag] = "Decimal";
 var Decimal = P.constructor = clone(DEFAULTS);
 LN10 = new Decimal(LN10);
 PI = new Decimal(PI);
-// node_modules/.pnpm/@alextheman+utility@5.36.0_zod@4.6.7/node_modules/@alextheman/utility/dist/index.js
+// node_modules/.pnpm/@alextheman+utility@6.0.1_zod@4.6.7/node_modules/@alextheman/utility/dist/index.js
 const FILE_PATH_REGEX_PATTERN = String.raw`(?<directory>.+)[\/\\](?<base>[^\/\\]+)`;
 RegExp(`^${FILE_PATH_REGEX_PATTERN}$`);
 new RegExp(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`);
-const VERSION_NUMBER_REGEX_PATTERN$1 = String.raw`(?:v)?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)`;
+const PreReleaseType$1 = {
+	ALPHA: "alpha",
+	BETA: "beta",
+	RC: "rc"
+};
+const preReleaseOrder$1 = {
+	rc: 3,
+	beta: 2,
+	alpha: 1
+};
+const VERSION_NUMBER_REGEX_PATTERN$1 = String.raw`(?:v)?(?<major>0|[1-9]\d*)\.(?<minor>0|[1-9]\d*)\.(?<patch>0|[1-9]\d*)(?:-(?<preReleaseType>${Object.values(PreReleaseType$1).join("|")})\.(?<preReleaseNumber>0|[1-9]\d*))?`;
 const VERSION_NUMBER_REGEX$1 = RegExp(`^${VERSION_NUMBER_REGEX_PATTERN$1}$`);
-function checkCaughtError$2(error, check, options) {
+function checkCaughtError$1(error, check, options) {
 	if (check(error)) {
-		if (options?.expectedCode && error.code !== options.expectedCode) throw new Error(normaliseIndents$2`The error code on the thrown error does not match the expected error code.
+		if (options?.expectedCode && error.code !== options.expectedCode) throw new Error(normaliseIndents$1`The error code on the thrown error does not match the expected error code.
 
           Expected: ${options.expectedCode}
           Received: ${error.code}
@@ -23564,7 +23574,7 @@ function checkCaughtError$2(error, check, options) {
 *
 * @template ErrorCode The type of the standardised error code.
 */
-var CodeError$2 = class CodeError extends Error {
+var CodeError$1 = class CodeError extends Error {
 	code;
 	/**
 	* @param code - A standardised code (e.g. UNEXPECTED_DATA).
@@ -23587,7 +23597,7 @@ var CodeError$2 = class CodeError extends Error {
 	*/
 	static check(input) {
 		if (input instanceof CodeError) return true;
-		return containsKeys$2(input, ["message", "code"]) && typeof input.message === "string" && typeof input.code === "string";
+		return containsKeys$1(input, ["message", "code"]) && typeof input.message === "string" && typeof input.code === "string";
 	}
 	/**
 	* Check a `CodeError` against its error code
@@ -23619,7 +23629,7 @@ var CodeError$2 = class CodeError extends Error {
 		try {
 			errorFunction();
 		} catch (error) {
-			return checkCaughtError$2(error, (input) => {
+			return checkCaughtError$1(error, (input) => {
 				return this.check(input);
 			}, options);
 		}
@@ -23640,7 +23650,7 @@ var CodeError$2 = class CodeError extends Error {
 		try {
 			await errorFunction();
 		} catch (error) {
-			return checkCaughtError$2(error, (input) => {
+			return checkCaughtError$1(error, (input) => {
 				return this.check(input);
 			}, options);
 		}
@@ -23666,7 +23676,7 @@ var CodeError$2 = class CodeError extends Error {
 * @template DataType The type of the data that caused the error.
 * @template ErrorCode The type of the standardised error code.
 */
-var DataError$1$1 = class DataError$1 extends CodeError$2 {
+var DataError$1 = class DataError extends CodeError$1 {
 	data;
 	/**
 	* @param data - The data that caused the error.
@@ -23690,12 +23700,12 @@ var DataError$1$1 = class DataError$1 extends CodeError$2 {
 	* @returns `true` if the input is a DataError, and `false` otherwise. The type of the input will also be narrowed down to DataError if `true`.
 	*/
 	static check(input) {
-		if (input instanceof DataError$1) return true;
-		return containsKeys$2(input, [
+		if (input instanceof DataError) return true;
+		return containsKeys$1(input, [
 			"data",
 			"code",
 			"message"
-		]) && typeof input.message === "string" && typeof input.code === "string" && isNonNullableObject$2(input.data);
+		]) && typeof input.message === "string" && typeof input.code === "string" && isNonNullableObject$1(input.data);
 	}
 	/**
 	* Check a `DataError` against its error code
@@ -23727,7 +23737,7 @@ var DataError$1$1 = class DataError$1 extends CodeError$2 {
 		try {
 			errorFunction();
 		} catch (error) {
-			return checkCaughtError$2(error, (input) => {
+			return checkCaughtError$1(error, (input) => {
 				return this.check(input);
 			}, options);
 		}
@@ -23748,7 +23758,7 @@ var DataError$1$1 = class DataError$1 extends CodeError$2 {
 		try {
 			await errorFunction();
 		} catch (error) {
-			return checkCaughtError$2(error, (input) => {
+			return checkCaughtError$1(error, (input) => {
 				return this.check(input);
 			}, options);
 		}
@@ -23783,18 +23793,18 @@ var DataError$1$1 = class DataError$1 extends CodeError$2 {
 *
 * @returns An array of numbers satisfying the range provided.
 */
-function range$2(start, stop, step = 1) {
+function range$1(start, stop, step = 1) {
 	const numbers = [];
-	if (step === 0) throw new DataError$1$1({ step }, "ZERO_STEP_SIZE", "Step size cannot be zero.");
+	if (step === 0) throw new DataError$1({ step }, "ZERO_STEP_SIZE", "Step size cannot be zero.");
 	else if (step > 0) {
-		if (start > stop) throw new DataError$1$1({
+		if (start > stop) throw new DataError$1({
 			start,
 			stop,
 			step
 		}, "INVALID_BOUNDARIES", "The starting value cannot be bigger than the final value if step is positive");
 		for (let i = start; i < stop; i += step) numbers.push(i);
 	} else if (step < 0) {
-		if (start < stop) throw new DataError$1$1({
+		if (start < stop) throw new DataError$1({
 			start,
 			stop,
 			step
@@ -23802,6 +23812,22 @@ function range$2(start, stop, step = 1) {
 		for (let i = start; i > stop; i += step) numbers.push(i);
 	}
 	return numbers;
+}
+/**
+* Asserts that a given input is not `undefined`, and throws a DataError if it does.
+*
+* If no error is thrown from this, the input type gets narrowed down to not include `undefined`.
+*
+* @category Type Assertions
+*
+* @template InputType The type of the input.
+*
+* @param input - The input to assert against.
+*
+* @throws {DataError} If the input is `undefined`.
+*/
+function assertNotUndefined$1(input) {
+	if (input === void 0) throw new DataError$1({ input }, "UNDEFINED_INPUT", "Expected the input not to be undefined");
 }
 /**
 * Determines if the given input is a non-nullable object, narrowing the type down as such if it is
@@ -23812,7 +23838,7 @@ function range$2(start, stop, step = 1) {
 *
 * @returns `true` if the input is a non-nullable object, and `false` otherwise. The input type will also be narrowed down to be a non-nullable object.
 */
-function isNonNullableObject$2(input) {
+function isNonNullableObject$1(input) {
 	return typeof input === "object" && input !== null;
 }
 /**
@@ -23825,7 +23851,7 @@ function isNonNullableObject$2(input) {
 *
 * @returns `true` if the input object contains all provided keys, and `false` otherwise. The input type will also be narrowed down to be a record with the provided keys with an unknown value type.
 */
-function objectContainsKeys$2(input, keys) {
+function objectContainsKeys$1(input, keys) {
 	const expectedKeys = Array.isArray(keys) ? keys : [keys];
 	if (expectedKeys.length === 0) return false;
 	for (const key of expectedKeys) if (!(key in input)) return false;
@@ -23841,8 +23867,8 @@ function objectContainsKeys$2(input, keys) {
 *
 * @returns `true` if the input is an object containing all provided keys, and `false` otherwise. The input type will also be narrowed down to be a record with the provided keys, each with an unknown value type.
 */
-function containsKeys$2(input, keys) {
-	return isNonNullableObject$2(input) && objectContainsKeys$2(input, keys);
+function containsKeys$1(input, keys) {
+	return isNonNullableObject$1(input) && objectContainsKeys$1(input, keys);
 }
 /**
 * Creates a new array where each element is the result of the provided callback.
@@ -23860,17 +23886,17 @@ function containsKeys$2(input, keys) {
 *
 * @returns An array of the callback results, or a Promise resolving to one if the callback is async.
 */
-function fillArray$2(callback, length = 1, options) {
+function fillArray$1(callback, length = 1, options) {
 	if (options?.sequential) return (async () => {
 		const resolvedArray = [];
-		for (const index of range$2(0, length)) resolvedArray.push(await callback(index));
+		for (const index of range$1(0, length)) resolvedArray.push(await callback(index));
 		return resolvedArray;
 	})();
 	const outputArray = Array.from({ length }).fill(null).map((_, index) => {
 		return callback(index);
 	});
 	if (outputArray.some((item) => {
-		return item instanceof Promise || containsKeys$2(item, "then") && typeof item.then === "function";
+		return item instanceof Promise || containsKeys$1(item, "then") && typeof item.then === "function";
 	})) return Promise.all(outputArray);
 	return outputArray;
 }
@@ -23890,7 +23916,7 @@ function fillArray$2(callback, length = 1, options) {
 *
 * @returns An array of `[firstItem, secondItem]` tuples for each index in `firstArray`.
 */
-function paralleliseArrays$2(firstArray, secondArray) {
+function paralleliseArrays$1(firstArray, secondArray) {
 	const outputArray = [];
 	for (let i = 0; i < firstArray.length; i++) outputArray.push([firstArray[i], secondArray[i]]);
 	return outputArray;
@@ -23910,33 +23936,180 @@ function paralleliseArrays$2(firstArray, secondArray) {
 function parseIntStrict$1(string, radix) {
 	const trimmedString = string.trim();
 	const maxAllowedAlphabeticalCharacter = radix && radix > 10 && radix <= 36 ? String.fromCharCode(87 + radix - 1) : void 0;
-	if (!(radix && radix > 10 && radix <= 36 ? new RegExp(`^[+-]?[0-9a-${maxAllowedAlphabeticalCharacter}]+$`, "i") : /^[+-]?\d+$/).test(trimmedString)) throw new DataError$1$1(radix ? {
+	if (!(radix && radix > 10 && radix <= 36 ? new RegExp(`^[+-]?[0-9a-${maxAllowedAlphabeticalCharacter}]+$`, "i") : /^[+-]?\d+$/).test(trimmedString)) throw new DataError$1(radix ? {
 		string,
 		radix
 	} : { string }, "INTEGER_PARSING_ERROR", `Only numeric values${radix && radix > 10 && radix <= 36 ? ` or character${radix !== 11 ? "s" : ""} A${radix !== 11 ? `-${maxAllowedAlphabeticalCharacter?.toUpperCase()} ` : " "}` : " "}are allowed.`);
 	if (radix && radix < 10 && trimmedString.replace(/^[+-]/, "").split("").some((character) => {
 		return parseInt(character) >= radix;
-	})) throw new DataError$1$1({
+	})) throw new DataError$1({
 		string,
 		radix
 	}, "INTEGER_PARSING_ERROR", "Value contains one or more digits outside of the range of the given radix.");
 	const parseIntResult = parseInt(trimmedString, radix);
-	if (isNaN(parseIntResult)) throw new DataError$1$1({ string }, "INTEGER_PARSING_ERROR", "Value is not a valid integer.");
+	if (isNaN(parseIntResult)) throw new DataError$1({ string }, "INTEGER_PARSING_ERROR", "Value is not a valid integer.");
 	return parseIntResult;
 }
+function _parseZodSchema$1(parsedResult, input, onError) {
+	if (!parsedResult.success) {
+		if (onError) {
+			if (onError instanceof Error) throw onError;
+			else if (typeof onError === "function") {
+				const evaluatedError = onError(parsedResult.error);
+				if (evaluatedError instanceof Error) throw evaluatedError;
+			}
+		}
+		throw new DataError$1({
+			input,
+			issues: parsedResult.error.issues
+		}, "ZOD_ERROR", `\n\n${prettifyError(parsedResult.error)}\n`);
+	}
+	return parsedResult.data;
+}
+function parseZodSchema$1(schema, input, onError) {
+	return _parseZodSchema$1(schema.safeParse(input), input, onError);
+}
+async function parseZodSchemaAsync$1(schema, input, onError) {
+	return _parseZodSchema$1(await schema.safeParseAsync(input), input, onError);
+}
+const zodDecimal$1 = preprocess((input) => {
+	if (input instanceof Decimal) return input;
+	if (typeof input === "number" || typeof input === "string") try {
+		return new Decimal(input);
+	} catch {
+		return input;
+	}
+	return input;
+}, _instanceof(Decimal));
+function zodFieldWrapper$1(schema) {
+	return string().trim().transform((value) => {
+		return value === "" ? null : value;
+	}).pipe(schema);
+}
+const az$1 = {
+	field: zodFieldWrapper$1,
+	fieldNumber: () => {
+		return number();
+	},
+	versionNumber: () => {
+		return zodVersionNumber$1;
+	},
+	fieldDate: () => {
+		return date();
+	},
+	decimal: () => {
+		return zodDecimal$1;
+	},
+	/**
+	* Perform operations based on a given schema.
+	*
+	* @template SchemaType - The Zod schema type.
+	*
+	* @param schema - The schema to use.
+	*
+	* @returns An object containing methods to act on the input schema.
+	*/
+	with: (schema) => {
+		return {
+			/**
+			* An alternative to zodSchema.parse() that can be used to strictly parse Zod schemas.
+			*
+			* NOTE: Use `parseZodSchemaAsync` if your schema includes an asynchronous function.
+			*
+			* @template ErrorType - The type of error to throw on invalid data.
+			*
+			* @param input - The data to parse.
+			* @param onError - A custom error to throw on invalid data (defaults to `DataError`). May either be the error itself, or a function that returns the error or nothing. If nothing is returned, the default error is thrown instead.
+			*
+			* @throws {DataErrorCode} If the given data cannot be parsed according to the schema.
+			*
+			* @returns The parsed data from the Zod schema.
+			*/
+			parse: (input, error) => {
+				return parseZodSchema$1(schema, input, error);
+			},
+			/**
+			* An alternative function to zodSchema.parseAsync() that can be used to strictly parse asynchronous Zod schemas.
+			*
+			* @template ErrorType - The type of error to throw on invalid data.
+			*
+			* @param input - The data to parse.
+			* @param onError - A custom error to throw on invalid data (defaults to `DataError`). May either be the error itself, or a function that returns the error or nothing. If nothing is returned, the default error is thrown instead.
+			*
+			* @throws {DataError} If the given data cannot be parsed according to the schema.
+			*
+			* @returns The parsed data from the Zod schema.
+			*/
+			parseAsync: async (input, error) => {
+				return await parseZodSchemaAsync$1(schema, input, error);
+			}
+		};
+	}
+};
+var PreReleaseDataClass$1 = class {
+	/** The pre-release type. Can be one of `alpha`, `beta`, or `rc`. */
+	type;
+	/** The pre-release number. */
+	number;
+	#major;
+	#minor;
+	#patch;
+	constructor({ major, minor, patch }, { type, number }) {
+		this.#major = major;
+		this.#minor = minor;
+		this.#patch = patch;
+		this.type = type;
+		this.number = number;
+	}
+	/**
+	* Advances the pre-release version type, according to the following:
+	*
+	* - `alpha` gets advanced to `beta`.
+	* - `beta` gets advanced to `rc`.
+	* - `rc` gets advanced to `patch`, and is therefore considered stable.
+	*
+	* @returns A new `VersionNumber` instance with the advancement applied.
+	*/
+	advance() {
+		switch (this.type) {
+			case "alpha": return new VersionNumber$1([
+				this.#major,
+				this.#minor,
+				this.#patch,
+				"beta",
+				0
+			]);
+			case "beta": return new VersionNumber$1([
+				this.#major,
+				this.#minor,
+				this.#patch,
+				"rc",
+				0
+			]);
+			case "rc": return new VersionNumber$1([
+				this.#major,
+				this.#minor,
+				this.#patch
+			]);
+			default: throw this.type;
+		}
+	}
+};
 /**
 * Represents a software version number, considered to be made up of a major, minor, and patch part.
 *
 * @category Types
 */
 var VersionNumber$1 = class VersionNumber {
-	static NON_NEGATIVE_TUPLE_ERROR = "Input array must be a tuple of three non-negative integers.";
+	static NON_NEGATIVE_TUPLE_ERROR = "Input array must be a tuple of three non-negative integers, along with an optional pre-release type and number as the respective fourth and fifth items.";
 	/** The major number. Increments when a feature is removed or changed in a way that is not backwards-compatible with the previous release. */
 	major = 0;
 	/** The minor number. Increments when a new feature is added/deprecated and is expected to be backwards-compatible with the previous release. */
 	minor = 0;
 	/** The patch number. Increments when the next release is fixing a bug or doing a small refactor that should not be noticeable in practice. */
 	patch = 0;
+	/** The pre-release data if it is a pre-release. If there is no pre-release data this will be `null`. */
+	preRelease = null;
 	/**
 	* @param input - The input to create a new instance of `VersionNumber` from.
 	*/
@@ -23945,27 +24118,53 @@ var VersionNumber$1 = class VersionNumber {
 			this.major = input.major;
 			this.minor = input.minor;
 			this.patch = input.patch;
+			this.preRelease = input.preRelease;
 		} else if (typeof input === "string") {
-			if (!VERSION_NUMBER_REGEX$1.test(input)) throw new DataError$1$1({ input }, "INVALID_VERSION", `"${input}" is not a valid version number. Version numbers must be of the format "X.Y.Z" or "vX.Y.Z", where X, Y, and Z are non-negative integers.`);
-			const [major, minor, patch] = VersionNumber.formatString(input, { omitPrefix: true }).split(".").map((number) => {
-				return parseIntStrict$1(number);
+			const result = VERSION_NUMBER_REGEX$1.exec(input);
+			if (result === null) throw new DataError$1({ input }, "INVALID_VERSION", `"${input}" is not a valid version number. Version numbers must be of the format "X.Y.Z", "vX.Y.Z", "X.Y.Z-(alpha|beta|rc).A", or "vX.Y.Z-(alpha|beta|rc).A" where X, Y, Z, and A are non-negative integers.`);
+			assertNotUndefined$1(result.groups);
+			const { major, minor, patch, preReleaseType, preReleaseNumber } = result.groups;
+			this.major = parseIntStrict$1(major);
+			this.minor = parseIntStrict$1(minor);
+			this.patch = parseIntStrict$1(patch);
+			if (preReleaseType && !preReleaseNumber || preReleaseNumber && !preReleaseType) throw new DataError$1({ input }, "INVALID_PRE_RELEASE_DATA", "If it is a pre-release version, both the pre-release type and pre-release number must be present.");
+			if (preReleaseNumber && preReleaseType) this.preRelease = new PreReleaseDataClass$1(this, {
+				type: az$1.with(_enum(PreReleaseType$1)).parse(preReleaseType),
+				number: parseIntStrict$1(preReleaseNumber)
 			});
-			this.major = major;
-			this.minor = minor;
-			this.patch = patch;
 		} else if (Array.isArray(input)) {
-			if (input.length !== 3) throw new DataError$1$1({ input }, "INVALID_LENGTH", VersionNumber.NON_NEGATIVE_TUPLE_ERROR);
-			const [major, minor, patch] = input.map((number) => {
-				const parsedInteger = parseIntStrict$1(number?.toString());
-				if (parsedInteger < 0) throw new DataError$1$1({ input }, "NEGATIVE_INPUTS", VersionNumber.NON_NEGATIVE_TUPLE_ERROR);
-				return parsedInteger;
-			});
-			this.major = major;
-			this.minor = minor;
-			this.patch = patch;
-		} else throw new DataError$1$1({ input }, "INVALID_INPUT", normaliseIndents$2`
+			function parseVersionNumberPart(rawNumber) {
+				return az$1.with(int().nonnegative()).parse(rawNumber, (error) => {
+					if (error.issues.map((issue) => {
+						return issue.code;
+					}).includes("too_small")) return new DataError$1({ input }, "NEGATIVE_INPUTS", VersionNumber.NON_NEGATIVE_TUPLE_ERROR);
+					else return new DataError$1({ input }, "INTEGER_PARSING_ERROR", VersionNumber.NON_NEGATIVE_TUPLE_ERROR);
+				});
+			}
+			if (input.length === 3) {
+				const [major, minor, patch] = input.map(parseVersionNumberPart);
+				this.major = major;
+				this.minor = minor;
+				this.patch = patch;
+			} else if (input.length === 5) {
+				const [rawMajor, rawMinor, rawPatch, rawPreReleaseType, rawPreReleaseNumber] = input;
+				this.major = parseVersionNumberPart(rawMajor);
+				this.minor = parseVersionNumberPart(rawMinor);
+				this.patch = parseVersionNumberPart(rawPatch);
+				this.preRelease = new PreReleaseDataClass$1(this, {
+					type: az$1.with(_enum(PreReleaseType$1)).parse(rawPreReleaseType),
+					number: parseVersionNumberPart(rawPreReleaseNumber)
+				});
+			} else throw new DataError$1({ input }, "INVALID_LENGTH", VersionNumber.NON_NEGATIVE_TUPLE_ERROR);
+		} else throw new DataError$1({ input }, "INVALID_INPUT", normaliseIndents$1`
         The provided input can not be parsed into a valid version number.
-        Expected either a string of format X.Y.Z or vX.Y.Z, a tuple of three numbers, or another \`VersionNumber\` instance.
+        Expected one of the following:
+         - A string of format \`X.Y.Z\`.
+         - A string of format \`vX.Y.Z\`.
+         - A string of format \`vX.Y.Z-(${Object.values(PreReleaseType$1).join("|")}).A\`, not including the brackets.
+         - A tuple of three numbers.
+         - A tuple of three numbers, followed by a pre-release type and pre-release number.
+         - Another \`VersionNumber\` instance.
       `);
 	}
 	/**
@@ -23974,6 +24173,7 @@ var VersionNumber$1 = class VersionNumber {
 	* @returns Either `"major"`, `"minor"`, or `"patch"`, depending on the version type.
 	*/
 	get type() {
+		if (this.preRelease !== null) return VersionType$1.PRE_RELEASE;
 		if (this.minor === 0 && this.patch === 0) return VersionType$1.MAJOR;
 		if (this.patch === 0) return VersionType$1.MINOR;
 		return VersionType$1.PATCH;
@@ -23997,6 +24197,15 @@ var VersionNumber$1 = class VersionNumber {
 		else if (first.minor < second.minor) return -1;
 		if (first.patch > second.patch) return 1;
 		else if (first.patch < second.patch) return -1;
+		if (first.preRelease === null && second.preRelease !== null) return 1;
+		else if (first.preRelease !== null && second.preRelease === null) return -1;
+		else if (first.preRelease !== null && second.preRelease !== null) {
+			if (preReleaseOrder$1[first.preRelease.type] === preReleaseOrder$1[second.preRelease.type]) {
+				if (first.preRelease.number > second.preRelease.number) return 1;
+				else if (first.preRelease.number < second.preRelease.number) return -1;
+			} else if (preReleaseOrder$1[first.preRelease.type] > preReleaseOrder$1[second.preRelease.type]) return 1;
+			else if (preReleaseOrder$1[first.preRelease.type] < preReleaseOrder$1[second.preRelease.type]) return -1;
+		}
 		return 0;
 	}
 	/**
@@ -24021,7 +24230,10 @@ var VersionNumber$1 = class VersionNumber {
 		let baseOutput = `${this.major}`;
 		if (!options?.omitMinor) {
 			baseOutput += `.${this.minor}`;
-			if (!options?.omitPatch) baseOutput += `.${this.patch}`;
+			if (!options?.omitPatch) {
+				baseOutput += `.${this.patch}`;
+				if (!options?.omitPreRelease && this.preRelease !== null) baseOutput += `-${this.preRelease.type}.${this.preRelease.number}`;
+			}
 		}
 		return VersionNumber.formatString(baseOutput, { omitPrefix: options?.omitPrefix });
 	}
@@ -24037,7 +24249,7 @@ var VersionNumber$1 = class VersionNumber {
 	* @returns A new instance of `VersionNumber` with the increment applied.
 	*/
 	increment(incrementType, incrementAmount = 1) {
-		const incrementBy = parseIntStrict$1(String(incrementAmount));
+		const incrementBy = az$1.with(int()).parse(incrementAmount);
 		try {
 			switch (incrementType) {
 				case "major": return new VersionNumber([
@@ -24055,12 +24267,21 @@ var VersionNumber$1 = class VersionNumber {
 					this.minor,
 					this.patch + incrementBy
 				]);
+				case "pre-release":
+					if (this.preRelease === null) throw new DataError$1({ currentVersion: this.toString() }, "NOT_PRE_RELEASE", "Cannot increment the pre-release number because this is not a pre-release version.");
+					return new VersionNumber([
+						this.major,
+						this.minor,
+						this.patch,
+						this.preRelease.type,
+						this.preRelease.number + incrementBy
+					]);
 				default: throw incrementType;
 			}
 		} catch (error) {
-			if (DataError$1$1.checkWithCode(error, "NEGATIVE_INPUTS")) throw new DataError$1$1({
+			if (DataError$1.checkWithCode(error, "NEGATIVE_INPUTS")) throw new DataError$1({
 				currentVersion: this.toString(),
-				calculatedRawVersion: `v${error.data.input.join(".")}`,
+				calculatedRawVersion: `v${error.data.input.length === 3 ? error.data.input.join(".") : `${error.data.input[0]}.${error.data.input[1]}.${error.data.input[2]}-${error.data.input[3]}.${error.data.input[4]}`}`,
 				incrementAmount
 			}, "NEGATIVE_VERSION", "Cannot apply this increment amount as it would lead to a negative version number.");
 			else throw error;
@@ -24094,7 +24315,7 @@ var VersionNumber$1 = class VersionNumber {
 	* @returns A stringified representation of the current version number, prefixed with `v`.
 	*/
 	[Symbol.toPrimitive](hint) {
-		if (hint === "number") throw new DataError$1$1({ thisVersion: this.toString() }, "INVALID_COERCION", "VersionNumber cannot be coerced to a number type.");
+		if (hint === "number") throw new DataError$1({ thisVersion: this.toString() }, "INVALID_COERCION", "VersionNumber cannot be coerced to a number type.");
 		return this.toString();
 	}
 	/**
@@ -24111,7 +24332,7 @@ var VersionNumber$1 = class VersionNumber {
 	* @returns A stringified representation of the current version number with the prefix.
 	*/
 	toString() {
-		const rawString = `${this.major}.${this.minor}.${this.patch}`;
+		const rawString = this.preRelease === null ? `${this.major}.${this.minor}.${this.patch}` : `${this.major}.${this.minor}.${this.patch}-${this.preRelease.type}.${this.preRelease.number}`;
 		return VersionNumber.formatString(rawString, { omitPrefix: false });
 	}
 };
@@ -24122,109 +24343,17 @@ const zodVersionNumber$1 = union([
 		number$1(),
 		number$1()
 	]),
+	tuple([
+		number$1(),
+		number$1(),
+		number$1(),
+		_enum(PreReleaseType$1),
+		number$1()
+	]),
 	_instanceof(VersionNumber$1)
 ]).transform((rawVersionNumber) => {
 	return new VersionNumber$1(rawVersionNumber);
 });
-function _parseZodSchema$1(parsedResult, input, onError) {
-	if (!parsedResult.success) {
-		if (onError) {
-			if (onError instanceof Error) throw onError;
-			else if (typeof onError === "function") {
-				const evaluatedError = onError(parsedResult.error);
-				if (evaluatedError instanceof Error) throw evaluatedError;
-			}
-		}
-		throw new DataError$1$1({
-			input,
-			issues: parsedResult.error.issues
-		}, "ZOD_ERROR", `\n\n${prettifyError(parsedResult.error)}\n`);
-	}
-	return parsedResult.data;
-}
-/**
-* An alternative function to zodSchema.parse() that can be used to strictly parse Zod schemas.
-*
-* NOTE: Use `parseZodSchemaAsync` if your schema includes an asynchronous function.
-*
-* @category Parsers
-*
-* @deprecated Please use `az.with(schema).parse(input)` instead.
-*
-* @template SchemaType - The Zod schema type.
-* @template ErrorType - The type of error to throw on invalid data.
-*
-* @param schema - The Zod schema to use in parsing.
-* @param input - The data to parse.
-* @param onError - A custom error to throw on invalid data (defaults to `DataError`). May either be the error itself, or a function that returns the error or nothing. If nothing is returned, the default error is thrown instead.
-*
-* @throws {DataErrorCode} If the given data cannot be parsed according to the schema.
-*
-* @returns The parsed data from the Zod schema.
-*/
-function parseZodSchema$1(schema, input, onError) {
-	return _parseZodSchema$1(schema.safeParse(input), input, onError);
-}
-/**
-* An alternative function to zodSchema.parseAsync() that can be used to strictly parse asynchronous Zod schemas.
-*
-* @category Parsers
-*
-* @deprecated Please use `az.with(schema).parseAsync(input)` instead.
-*
-* @template SchemaType - The Zod schema type.
-* @template ErrorType - The type of error to throw on invalid data.
-*
-* @param schema - The Zod schema to use in parsing.
-* @param input - The data to parse.
-* @param onError - A custom error to throw on invalid data (defaults to `DataError`). May either be the error itself, or a function that returns the error or nothing. If nothing is returned, the default error is thrown instead.
-*
-* @throws {DataError} If the given data cannot be parsed according to the schema.
-*
-* @returns The parsed data from the Zod schema.
-*/
-async function parseZodSchemaAsync$1(schema, input, onError) {
-	return _parseZodSchema$1(await schema.safeParseAsync(input), input, onError);
-}
-const zodDecimal$1 = preprocess((input) => {
-	if (input instanceof Decimal) return input;
-	if (typeof input === "number" || typeof input === "string") try {
-		return new Decimal(input);
-	} catch {
-		return input;
-	}
-	return input;
-}, _instanceof(Decimal));
-function zodFieldWrapper$1(schema) {
-	return string().trim().transform((value) => {
-		return value === "" ? null : value;
-	}).pipe(schema);
-}
-const az$1 = {
-	field: zodFieldWrapper$1,
-	fieldNumber: () => {
-		return number();
-	},
-	versionNumber: () => {
-		return zodVersionNumber$1;
-	},
-	fieldDate: () => {
-		return date();
-	},
-	decimal: () => {
-		return zodDecimal$1;
-	},
-	with: (schema) => {
-		return {
-			parse: (input, error) => {
-				return parseZodSchema$1(schema, input, error);
-			},
-			parseAsync: async (input, error) => {
-				return await parseZodSchemaAsync$1(schema, input, error);
-			}
-		};
-	}
-};
 /**
 * Represents the three common software version types.
 *
@@ -24233,7 +24362,8 @@ const az$1 = {
 const VersionType$1 = {
 	MAJOR: "major",
 	MINOR: "minor",
-	PATCH: "patch"
+	PATCH: "patch",
+	PRE_RELEASE: "pre-release"
 };
 /**
 * Returns the result of interpolating a template string when given the strings and interpolations separately.
@@ -24255,31 +24385,31 @@ const VersionType$1 = {
 *
 * @returns A new string with the strings and interpolations from the template applied.
 */
-function interpolate$2(strings, ...interpolations) {
+function interpolate$1(strings, ...interpolations) {
 	let result = "";
-	for (const [string, interpolation = ""] of paralleliseArrays$2(strings, interpolations)) result += string + interpolation;
+	for (const [string, interpolation = ""] of paralleliseArrays$1(strings, interpolations)) result += string + interpolation;
 	return result;
 }
-function calculateTabSize$2(line, whitespaceLength) {
+function calculateTabSize$1(line, whitespaceLength) {
 	const potentialWhitespacePart = line.slice(0, whitespaceLength);
 	const trimmedString = line.trimStart();
 	if (potentialWhitespacePart.trim() !== "") return 0;
 	const tabSize = line.length - (trimmedString.length + whitespaceLength);
 	return tabSize < 0 ? 0 : tabSize;
 }
-function getWhitespaceLength$2(lines) {
+function getWhitespaceLength$1(lines) {
 	const [firstNonEmptyLine] = lines.filter((line) => {
 		return line.trim() !== "";
 	});
 	return firstNonEmptyLine.length - firstNonEmptyLine.trimStart().length;
 }
-function reduceLines$2(lines, { preserveTabs = true }) {
+function reduceLines$1(lines, { preserveTabs = true }) {
 	const slicedLines = lines.slice(1);
 	const isFirstLineEmpty = lines[0].trim() === "";
-	const whitespaceLength = getWhitespaceLength$2(isFirstLineEmpty ? lines : slicedLines);
+	const whitespaceLength = getWhitespaceLength$1(isFirstLineEmpty ? lines : slicedLines);
 	return (isFirstLineEmpty ? slicedLines : lines).map((line) => {
-		const tabSize = calculateTabSize$2(line, whitespaceLength);
-		return (preserveTabs ? fillArray$2(() => {
+		const tabSize = calculateTabSize$1(line, whitespaceLength);
+		return (preserveTabs ? fillArray$1(() => {
 			return " ";
 		}, tabSize).join("") : "") + line.trimStart();
 	}).join("\n");
@@ -24310,18 +24440,17 @@ function reduceLines$2(lines, { preserveTabs = true }) {
 *
 * @returns An additional function to invoke, or a new string with the strings and interpolations from the template applied, and extraneous indents removed.
 */
-function normaliseIndents$2(first, ...args) {
-	if (isNonNullableObject$2(first) && !Array.isArray(first)) {
+function normaliseIndents$1(first, ...args) {
+	if (isNonNullableObject$1(first) && !Array.isArray(first)) {
 		const options = first;
 		return (strings, ...interpolations) => {
-			return normaliseIndents$2(strings, ...interpolations, options);
+			return normaliseIndents$1(strings, ...interpolations, options);
 		};
 	}
 	const strings = first;
 	const options = typeof args[args.length - 1] === "object" && !Array.isArray(args[args.length - 1]) ? args.pop() : {};
-	return reduceLines$2(interpolate$2(strings, ...[...args]).split("\n"), options);
+	return reduceLines$1(interpolate$1(strings, ...[...args]).split("\n"), options);
 }
-String.raw`^(?:v)?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$`;
 // node_modules/.pnpm/is-plain-obj@4.1.0/node_modules/is-plain-obj/index.js
 function isPlainObject(value) {
 	if (typeof value !== "object" || value === null) return false;
@@ -30967,1042 +31096,23 @@ createExeca(() => ({ isSync: true }));
 createExeca(mapNode);
 createExeca(mapScriptAsync, {}, deepScriptOptions, setScriptSync);
 const { sendMessage, getOneMessage, getEachMessage, getCancelSignal } = getIpcExport();
-// node_modules/.pnpm/@alextheman+utility@5.36.0_zod@4.6.7/node_modules/@alextheman/utility/dist/internal/index.js
+// node_modules/.pnpm/@alextheman+utility@6.0.1_zod@4.6.7/node_modules/@alextheman/utility/dist/internal/index.js
 const DependencyGroup = {
 	DEPENDENCIES: "dependencies",
 	DEV_DEPENDENCIES: "devDependencies"
 };
-const VERSION_NUMBER_REGEX_PATTERN = String.raw`(?:v)?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)`;
+const PreReleaseType = {
+	ALPHA: "alpha",
+	BETA: "beta",
+	RC: "rc"
+};
+const preReleaseOrder = {
+	rc: 3,
+	beta: 2,
+	alpha: 1
+};
+const VERSION_NUMBER_REGEX_PATTERN = String.raw`(?:v)?(?<major>0|[1-9]\d*)\.(?<minor>0|[1-9]\d*)\.(?<patch>0|[1-9]\d*)(?:-(?<preReleaseType>${Object.values(PreReleaseType).join("|")})\.(?<preReleaseNumber>0|[1-9]\d*))?`;
 const VERSION_NUMBER_REGEX = RegExp(`^${VERSION_NUMBER_REGEX_PATTERN}$`);
-function checkCaughtError$1(error, check, options) {
-	if (check(error)) {
-		if (options?.expectedCode && error.code !== options.expectedCode) throw new Error(normaliseIndents$1`The error code on the thrown error does not match the expected error code.
-
-          Expected: ${options.expectedCode}
-          Received: ${error.code}
-          `, { cause: error });
-		return error;
-	}
-	throw error;
-}
-/**
-* Represents errors that can be described using a standardised error code, and a human-readable error message.
-*
-* @category Types
-*
-* @template ErrorCode The type of the standardised error code.
-*/
-var CodeError$1 = class CodeError extends Error {
-	code;
-	/**
-	* @param code - A standardised code (e.g. UNEXPECTED_DATA).
-	* @param message  - A human-readable error message (e.g. The data provided is invalid).
-	* @param options - Extra options to pass to super Error constructor.
-	*/
-	constructor(code, message = "Something went wrong.", options) {
-		super(message, options);
-		this.name = new.target.name;
-		this.code = code;
-		Object.defineProperty(this, "message", { enumerable: true });
-		Object.setPrototypeOf(this, new.target.prototype);
-	}
-	/**
-	* Checks whether the given input may have been caused by a CodeError.
-	*
-	* @param input - The input to check.
-	*
-	* @returns `true` if the input is a CodeError, and `false` otherwise. The type of the input will also be narrowed down to CodeError if `true`.
-	*/
-	static check(input) {
-		if (input instanceof CodeError) return true;
-		return containsKeys$1(input, ["message", "code"]) && typeof input.message === "string" && typeof input.code === "string";
-	}
-	/**
-	* Check a `CodeError` against its error code
-	*
-	* This will also automatically narrow down the type of the input to be `CodeError`, with its error code properly typed if this function returns true.
-	*
-	* @template ErrorCode The type of the error code
-	*
-	* @param input - The input to check.
-	* @param code - The expected code of the resulting error.
-	*
-	* @returns `true` if the error code matches the expected code, and `false` otherwise. The type of the input will also be narrowed down to CodeError, and its code will be narrowed to the expected code's type if the function returns `true`.
-	*/
-	static checkWithCode(input, code) {
-		return this.check(input) && input.code === code;
-	}
-	/**
-	* Gets the thrown `CodeError` from a given function if one was thrown, and re-throws any other errors, or throws a default `CodeError` if no error thrown.
-	*
-	* @param errorFunction - The function expected to throw the error.
-	* @param options - Extra options to apply.
-	*
-	* @throws {Error} Any other errors thrown by the `errorFunction` that are not a `CodeError`.
-	* @throws {Error} If no `CodeError` was thrown by the `errorFunction`
-	*
-	* @returns The `CodeError` that was thrown by the `errorFunction`
-	*/
-	static expectError(errorFunction, options) {
-		try {
-			errorFunction();
-		} catch (error) {
-			return checkCaughtError$1(error, (input) => {
-				return this.check(input);
-			}, options);
-		}
-		throw new Error(`Expected a ${this.name} to be thrown but none was thrown`);
-	}
-	/**
-	* Gets the thrown `CodeError` from a given asynchronous function if one was thrown, and re-throws any other errors, or throws a default `CodeError` if no error thrown.
-	*
-	* @param errorFunction - The function expected to throw the error.
-	* @param options - Extra options to apply.
-	*
-	* @throws {Error} Any other errors thrown by the `errorFunction` that are not a `CodeError`.
-	* @throws {Error} If no `CodeError` was thrown by the `errorFunction`
-	*
-	* @returns The `CodeError` that was thrown by the `errorFunction`
-	*/
-	static async expectErrorAsync(errorFunction, options) {
-		try {
-			await errorFunction();
-		} catch (error) {
-			return checkCaughtError$1(error, (input) => {
-				return this.check(input);
-			}, options);
-		}
-		throw new Error(`Expected a ${this.name} to be thrown but none was thrown`);
-	}
-	/**
-	* Converts the `CodeError` instance to a serialised JSON payload.
-	*
-	* @returns A JSON serialised version of the current `CodeError` instance.
-	*/
-	toJSON() {
-		return {
-			code: this.code,
-			message: this.message
-		};
-	}
-};
-/**
-* Represents errors you may get that may've been caused by a specific piece of data.
-*
-* @category Types
-*
-* @template DataType The type of the data that caused the error.
-* @template ErrorCode The type of the standardised error code.
-*/
-var DataError$1 = class DataError extends CodeError$1 {
-	data;
-	/**
-	* @param data - The data that caused the error.
-	* @param code - A standardised code (e.g. UNEXPECTED_DATA).
-	* @param message - A human-readable error message (e.g. The data provided is invalid).
-	* @param options - Extra options to pass to super Error constructor.
-	*/
-	constructor(data, code, message = "The data provided is invalid", options) {
-		super(code, message, options);
-		if (Error.captureStackTrace) Error.captureStackTrace(this, new.target);
-		this.name = new.target.name;
-		this.data = data;
-		Object.defineProperty(this, "message", { enumerable: true });
-		Object.setPrototypeOf(this, new.target.prototype);
-	}
-	/**
-	* Checks whether the given input may have been caused by a DataError.
-	*
-	* @param input - The input to check.
-	*
-	* @returns `true` if the input is a DataError, and `false` otherwise. The type of the input will also be narrowed down to DataError if `true`.
-	*/
-	static check(input) {
-		if (input instanceof DataError) return true;
-		return containsKeys$1(input, [
-			"data",
-			"code",
-			"message"
-		]) && typeof input.message === "string" && typeof input.code === "string" && isNonNullableObject$1(input.data);
-	}
-	/**
-	* Check a `DataError` against its error code
-	*
-	* This will also automatically narrow down the type of the input to be `DataError`, with its error code properly typed if this function returns true.
-	*
-	* @template ErrorCode The type of the error code
-	*
-	* @param input - The input to check.
-	* @param code - The expected code of the resulting error.
-	*
-	* @returns `true` if the error code matches the expected code, and `false` otherwise. The type of the input will also be narrowed down to `DataError`, and its code will be narrowed to the expected code's type if the function returns `true`.
-	*/
-	static checkWithCode(input, code) {
-		return this.check(input) && input.code === code;
-	}
-	/**
-	* Gets the thrown `DataError` from a given function if one was thrown, and re-throws any other errors, or throws a default `DataError` if no error thrown.
-	*
-	* @param errorFunction - The function expected to throw the error.
-	* @param options - Extra options to apply.
-	*
-	* @throws {Error} Any other errors thrown by the `errorFunction` that are not a `DataError`.
-	* @throws {Error} If no `DataError` was thrown by the `errorFunction`
-	*
-	* @returns The `DataError` that was thrown by the `errorFunction`
-	*/
-	static expectError(errorFunction, options) {
-		try {
-			errorFunction();
-		} catch (error) {
-			return checkCaughtError$1(error, (input) => {
-				return this.check(input);
-			}, options);
-		}
-		throw new Error(`Expected a ${this.name} to be thrown but none was thrown`);
-	}
-	/**
-	* Gets the thrown `DataError` from a given asynchronous function if one was thrown, and re-throws any other errors, or throws a default `DataError` if no error thrown.
-	*
-	* @param errorFunction - The function expected to throw the error.
-	* @param options - Extra options to apply.
-	*
-	* @throws {Error} Any other errors thrown by the `errorFunction` that are not a `DataError`.
-	* @throws {Error} If no `DataError` was thrown by the `errorFunction`
-	*
-	* @returns The `DataError` that was thrown by the `errorFunction`
-	*/
-	static async expectErrorAsync(errorFunction, options) {
-		try {
-			await errorFunction();
-		} catch (error) {
-			return checkCaughtError$1(error, (input) => {
-				return this.check(input);
-			}, options);
-		}
-		throw new Error(`Expected a ${this.name} to be thrown but none was thrown`);
-	}
-	/**
-	* Converts the `DataError` instance to a serialised JSON payload.
-	*
-	* @returns A JSON serialised version of the current `DataError` instance.
-	*/
-	toJSON() {
-		return {
-			...super.toJSON(),
-			data: this.data
-		};
-	}
-};
-/**
-* Creates an array of numbers within a given range.
-*
-* - The range is inclusive of `start` and exclusive of `stop`.
-* - The sign of `step` must match the direction of the range.
-*
-* @category Array Helpers
-*
-* @param start - The number to start at (inclusive).
-* @param stop - The number to stop at (exclusive).
-* @param step - The step size between numbers, defaulting to 1.
-*
-* @throws {DataError} If `step` is `0`.
-* @throws {DataError} If `step` direction does not match the order of `start` and `stop`.
-*
-* @returns An array of numbers satisfying the range provided.
-*/
-function range$1(start, stop, step = 1) {
-	const numbers = [];
-	if (step === 0) throw new DataError$1({ step }, "ZERO_STEP_SIZE", "Step size cannot be zero.");
-	else if (step > 0) {
-		if (start > stop) throw new DataError$1({
-			start,
-			stop,
-			step
-		}, "INVALID_BOUNDARIES", "The starting value cannot be bigger than the final value if step is positive");
-		for (let i = start; i < stop; i += step) numbers.push(i);
-	} else if (step < 0) {
-		if (start < stop) throw new DataError$1({
-			start,
-			stop,
-			step
-		}, "INVALID_BOUNDARIES", "The final value cannot be bigger than the starting value if step is negative");
-		for (let i = start; i > stop; i += step) numbers.push(i);
-	}
-	return numbers;
-}
-/**
-* Determines if the given input is a non-nullable object, narrowing the type down as such if it is
-*
-* @category Type Assertions
-*
-* @param input - The input to check
-*
-* @returns `true` if the input is a non-nullable object, and `false` otherwise. The input type will also be narrowed down to be a non-nullable object.
-*/
-function isNonNullableObject$1(input) {
-	return typeof input === "object" && input !== null;
-}
-/**
-* Determines if the given object contains all of the keys provided.
-*
-* @category Type Assertions
-*
-* @param input - The input object to check.
-* @param keys - The keys expected to be in the input object.
-*
-* @returns `true` if the input object contains all provided keys, and `false` otherwise. The input type will also be narrowed down to be a record with the provided keys with an unknown value type.
-*/
-function objectContainsKeys$1(input, keys) {
-	const expectedKeys = Array.isArray(keys) ? keys : [keys];
-	if (expectedKeys.length === 0) return false;
-	for (const key of expectedKeys) if (!(key in input)) return false;
-	return true;
-}
-/**
-* Determines if the given input is a non-nullable object, and if that object contains all of the keys provided.
-*
-* @category Type Assertions
-*
-* @param input - The input to check.
-* @param keys - The keys expected to be in the input if it's an object.
-*
-* @returns `true` if the input is an object containing all provided keys, and `false` otherwise. The input type will also be narrowed down to be a record with the provided keys, each with an unknown value type.
-*/
-function containsKeys$1(input, keys) {
-	return isNonNullableObject$1(input) && objectContainsKeys$1(input, keys);
-}
-/**
-* Creates a new array where each element is the result of the provided callback.
-*
-* If the callback returns at least one Promise, the entire result will be wrapped
-* in a `Promise` and resolved with `Promise.all`. Otherwise, a plain array is returned.
-*
-* @category Array Helpers
-*
-* @template ItemType - The return type of the callback (awaited if any items are a Promise) that becomes the type of the array items.
-*
-* @param callback - A function invoked with the current index. May return a value or a Promise.
-* @param length - The desired length of the resulting array.
-* @param options - Extra options to apply if any item is asynchronous.
-*
-* @returns An array of the callback results, or a Promise resolving to one if the callback is async.
-*/
-function fillArray$1(callback, length = 1, options) {
-	if (options?.sequential) return (async () => {
-		const resolvedArray = [];
-		for (const index of range$1(0, length)) resolvedArray.push(await callback(index));
-		return resolvedArray;
-	})();
-	const outputArray = Array.from({ length }).fill(null).map((_, index) => {
-		return callback(index);
-	});
-	if (outputArray.some((item) => {
-		return item instanceof Promise || containsKeys$1(item, "then") && typeof item.then === "function";
-	})) return Promise.all(outputArray);
-	return outputArray;
-}
-/**
-* Creates a new array of tuples, each containing the item at the given index from both arrays.
-*
-* If `secondArray` is shorter than `firstArray`, the second position in the tuple
-* will be `undefined`. Iteration always uses the length of the first array.
-*
-* @category Array Helpers
-*
-* @template FirstArrayItem
-* @template SecondArrayItem
-*
-* @param firstArray - The first array. Each item in this will take up the first tuple spot.
-* @param secondArray - The second array. Each item in this will take up the second tuple spot.
-*
-* @returns An array of `[firstItem, secondItem]` tuples for each index in `firstArray`.
-*/
-function paralleliseArrays$1(firstArray, secondArray) {
-	const outputArray = [];
-	for (let i = 0; i < firstArray.length; i++) outputArray.push([firstArray[i], secondArray[i]]);
-	return outputArray;
-}
-/**
-* Converts a string to an integer and throws an error if it cannot be converted.
-*
-* @category Parsers
-*
-* @param string - A string to convert into a number.
-* @param radix - A value between 2 and 36 that specifies the base of the number in string. If this argument is not supplied, strings with a prefix of '0x' are considered hexadecimal. All other strings are considered decimal.
-*
-* @throws {DataError} If the provided string cannot safely be converted to an integer.
-*
-* @returns The integer parsed from the input string.
-*/
-function parseIntStrict(string, radix) {
-	const trimmedString = string.trim();
-	const maxAllowedAlphabeticalCharacter = radix && radix > 10 && radix <= 36 ? String.fromCharCode(87 + radix - 1) : void 0;
-	if (!(radix && radix > 10 && radix <= 36 ? new RegExp(`^[+-]?[0-9a-${maxAllowedAlphabeticalCharacter}]+$`, "i") : /^[+-]?\d+$/).test(trimmedString)) throw new DataError$1(radix ? {
-		string,
-		radix
-	} : { string }, "INTEGER_PARSING_ERROR", `Only numeric values${radix && radix > 10 && radix <= 36 ? ` or character${radix !== 11 ? "s" : ""} A${radix !== 11 ? `-${maxAllowedAlphabeticalCharacter?.toUpperCase()} ` : " "}` : " "}are allowed.`);
-	if (radix && radix < 10 && trimmedString.replace(/^[+-]/, "").split("").some((character) => {
-		return parseInt(character) >= radix;
-	})) throw new DataError$1({
-		string,
-		radix
-	}, "INTEGER_PARSING_ERROR", "Value contains one or more digits outside of the range of the given radix.");
-	const parseIntResult = parseInt(trimmedString, radix);
-	if (isNaN(parseIntResult)) throw new DataError$1({ string }, "INTEGER_PARSING_ERROR", "Value is not a valid integer.");
-	return parseIntResult;
-}
-/**
-* Represents the three common software version types.
-*
-* @category Types
-*/
-const VersionType = {
-	MAJOR: "major",
-	MINOR: "minor",
-	PATCH: "patch"
-};
-/**
-* Returns the result of interpolating a template string when given the strings and interpolations separately.
-*
-* You can pass a template string directly by doing:
-*
-* ```
-* interpolate`Template string here`;
-* ```
-*
-* In this case, it will be functionally the same as if you just wrote the template string by itself.
-*
-* @category Tagged Template
-*
-* @template InterpolationsType - The type of the interpolations.
-*
-* @param strings - The strings from the template to process.
-* @param interpolations - An array of all interpolations from the template.
-*
-* @returns A new string with the strings and interpolations from the template applied.
-*/
-function interpolate$1(strings, ...interpolations) {
-	let result = "";
-	for (const [string, interpolation = ""] of paralleliseArrays$1(strings, interpolations)) result += string + interpolation;
-	return result;
-}
-function calculateTabSize$1(line, whitespaceLength) {
-	const potentialWhitespacePart = line.slice(0, whitespaceLength);
-	const trimmedString = line.trimStart();
-	if (potentialWhitespacePart.trim() !== "") return 0;
-	const tabSize = line.length - (trimmedString.length + whitespaceLength);
-	return tabSize < 0 ? 0 : tabSize;
-}
-function getWhitespaceLength$1(lines) {
-	const [firstNonEmptyLine] = lines.filter((line) => {
-		return line.trim() !== "";
-	});
-	return firstNonEmptyLine.length - firstNonEmptyLine.trimStart().length;
-}
-function reduceLines$1(lines, { preserveTabs = true }) {
-	const slicedLines = lines.slice(1);
-	const isFirstLineEmpty = lines[0].trim() === "";
-	const whitespaceLength = getWhitespaceLength$1(isFirstLineEmpty ? lines : slicedLines);
-	return (isFirstLineEmpty ? slicedLines : lines).map((line) => {
-		const tabSize = calculateTabSize$1(line, whitespaceLength);
-		return (preserveTabs ? fillArray$1(() => {
-			return " ";
-		}, tabSize).join("") : "") + line.trimStart();
-	}).join("\n");
-}
-/**
-* Applies any options if provided, then removes any extraneous indents from a multi-line template string.
-*
-* You can pass a template string directly by doing:
-*
-* ```typescript
-* normaliseIndents`Template string here
-*     with a new line
-*     and another new line`;
-* ```
-*
-* You may also pass the options first, then invoke the resulting function with a template string:
-*
-* ```typescript
-* normaliseIndents({ preserveTabs: false })`Template string here
-*     with a new line
-*     and another new line`;
-* ```
-*
-* @category Tagged Template
-*
-* @param first - The strings from the template to process, or the options to apply.
-* @param args - An array of all interpolations from the template.
-*
-* @returns An additional function to invoke, or a new string with the strings and interpolations from the template applied, and extraneous indents removed.
-*/
-function normaliseIndents$1(first, ...args) {
-	if (isNonNullableObject$1(first) && !Array.isArray(first)) {
-		const options = first;
-		return (strings, ...interpolations) => {
-			return normaliseIndents$1(strings, ...interpolations, options);
-		};
-	}
-	const strings = first;
-	const options = typeof args[args.length - 1] === "object" && !Array.isArray(args[args.length - 1]) ? args.pop() : {};
-	return reduceLines$1(interpolate$1(strings, ...[...args]).split("\n"), options);
-}
-/**
-* Represents a software version number, considered to be made up of a major, minor, and patch part.
-*
-* @category Types
-*/
-var VersionNumber = class VersionNumber {
-	static NON_NEGATIVE_TUPLE_ERROR = "Input array must be a tuple of three non-negative integers.";
-	/** The major number. Increments when a feature is removed or changed in a way that is not backwards-compatible with the previous release. */
-	major = 0;
-	/** The minor number. Increments when a new feature is added/deprecated and is expected to be backwards-compatible with the previous release. */
-	minor = 0;
-	/** The patch number. Increments when the next release is fixing a bug or doing a small refactor that should not be noticeable in practice. */
-	patch = 0;
-	/**
-	* @param input - The input to create a new instance of `VersionNumber` from.
-	*/
-	constructor(input) {
-		if (input instanceof VersionNumber) {
-			this.major = input.major;
-			this.minor = input.minor;
-			this.patch = input.patch;
-		} else if (typeof input === "string") {
-			if (!VERSION_NUMBER_REGEX.test(input)) throw new DataError$1({ input }, "INVALID_VERSION", `"${input}" is not a valid version number. Version numbers must be of the format "X.Y.Z" or "vX.Y.Z", where X, Y, and Z are non-negative integers.`);
-			const [major, minor, patch] = VersionNumber.formatString(input, { omitPrefix: true }).split(".").map((number) => {
-				return parseIntStrict(number);
-			});
-			this.major = major;
-			this.minor = minor;
-			this.patch = patch;
-		} else if (Array.isArray(input)) {
-			if (input.length !== 3) throw new DataError$1({ input }, "INVALID_LENGTH", VersionNumber.NON_NEGATIVE_TUPLE_ERROR);
-			const [major, minor, patch] = input.map((number) => {
-				const parsedInteger = parseIntStrict(number?.toString());
-				if (parsedInteger < 0) throw new DataError$1({ input }, "NEGATIVE_INPUTS", VersionNumber.NON_NEGATIVE_TUPLE_ERROR);
-				return parsedInteger;
-			});
-			this.major = major;
-			this.minor = minor;
-			this.patch = patch;
-		} else throw new DataError$1({ input }, "INVALID_INPUT", normaliseIndents$1`
-        The provided input can not be parsed into a valid version number.
-        Expected either a string of format X.Y.Z or vX.Y.Z, a tuple of three numbers, or another \`VersionNumber\` instance.
-      `);
-	}
-	/**
-	* Gets the current version type of the current instance of `VersionNumber`.
-	*
-	* @returns Either `"major"`, `"minor"`, or `"patch"`, depending on the version type.
-	*/
-	get type() {
-		if (this.minor === 0 && this.patch === 0) return VersionType.MAJOR;
-		if (this.patch === 0) return VersionType.MINOR;
-		return VersionType.PATCH;
-	}
-	static formatString(input, options) {
-		if (options?.omitPrefix) return input.startsWith("v") ? input.slice(1) : input;
-		return input.startsWith("v") ? input : `v${input}`;
-	}
-	/**
-	* Compares two given `VersionNumber` instances depending on order.
-	*
-	* @param first - The first version number to compare.
-	* @param second - The second version number to compare.
-	*
-	* @returns 0 if the version numbers are equal, 1 if the first version number is bigger than the second, and -1 if the first version number is smaller than the second.
-	*/
-	static compare(first, second) {
-		if (first.major > second.major) return 1;
-		else if (first.major < second.major) return -1;
-		if (first.minor > second.minor) return 1;
-		else if (first.minor < second.minor) return -1;
-		if (first.patch > second.patch) return 1;
-		else if (first.patch < second.patch) return -1;
-		return 0;
-	}
-	/**
-	* Checks if the provided version numbers have the exact same major, minor, and patch numbers.
-	*
-	* @param first - The first version number to compare.
-	* @param second - The second version number to compare.
-	*
-	* @returns `true` if the provided version numbers have exactly the same major, minor, and patch numbers, and returns `false` otherwise.
-	*/
-	static isEqual(first, second) {
-		return VersionNumber.compare(first, second) === 0;
-	}
-	/**
-	* Get a formatted string representation of the current version number
-	*
-	* @param options - Options to apply to the string formatting.
-	*
-	* @returns A formatted string representation of the current version number with the options applied.
-	*/
-	format(options) {
-		let baseOutput = `${this.major}`;
-		if (!options?.omitMinor) {
-			baseOutput += `.${this.minor}`;
-			if (!options?.omitPatch) baseOutput += `.${this.patch}`;
-		}
-		return VersionNumber.formatString(baseOutput, { omitPrefix: options?.omitPrefix });
-	}
-	/**
-	* Increments the current version number by the given increment type, returning the result as a new reference in memory.
-	*
-	* @param incrementType - The type of increment. Can be one of the following:
-	* - `"major"`: Change the major version `v1.2.3` → `v2.0.0`
-	* - `"minor"`: Change the minor version `v1.2.3` → `v1.3.0`
-	* - `"patch"`: Change the patch version `v1.2.3` → `v1.2.4`
-	* @param incrementAmount - The amount to increment by (defaults to 1).
-	*
-	* @returns A new instance of `VersionNumber` with the increment applied.
-	*/
-	increment(incrementType, incrementAmount = 1) {
-		const incrementBy = parseIntStrict(String(incrementAmount));
-		try {
-			switch (incrementType) {
-				case "major": return new VersionNumber([
-					this.major + incrementBy,
-					0,
-					0
-				]);
-				case "minor": return new VersionNumber([
-					this.major,
-					this.minor + incrementBy,
-					0
-				]);
-				case "patch": return new VersionNumber([
-					this.major,
-					this.minor,
-					this.patch + incrementBy
-				]);
-				default: throw incrementType;
-			}
-		} catch (error) {
-			if (DataError$1.checkWithCode(error, "NEGATIVE_INPUTS")) throw new DataError$1({
-				currentVersion: this.toString(),
-				calculatedRawVersion: `v${error.data.input.join(".")}`,
-				incrementAmount
-			}, "NEGATIVE_VERSION", "Cannot apply this increment amount as it would lead to a negative version number.");
-			else throw error;
-		}
-	}
-	/**
-	* Checks if the current `VersionNumber` instance is bigger than the input `VersionNumber`.
-	*
-	* @param comparator - The `VersionNumber` to compare against.
-	*
-	* @returns `true` if the instance is bigger than the input, and `false` otherwise
-	*/
-	isGreaterThan(comparator) {
-		return VersionNumber.compare(this, comparator) === 1;
-	}
-	/**
-	* Checks if the current `VersionNumber` instance is smaller than the input `VersionNumber`.
-	*
-	* @param comparator - The `VersionNumber` to compare against.
-	*
-	* @returns `true` if the instance is smaller than the input, and `false` otherwise
-	*/
-	isLessThan(comparator) {
-		return VersionNumber.compare(this, comparator) === -1;
-	}
-	/**
-	* Ensures that the VersionNumber behaves correctly when attempted to be coerced to a string.
-	*
-	* @param hint - Not used as of now, but generally used to help with numeric coercion, I think (which we most likely do not need for version numbers).
-	*
-	* @returns A stringified representation of the current version number, prefixed with `v`.
-	*/
-	[Symbol.toPrimitive](hint) {
-		if (hint === "number") throw new DataError$1({ thisVersion: this.toString() }, "INVALID_COERCION", "VersionNumber cannot be coerced to a number type.");
-		return this.toString();
-	}
-	/**
-	* Ensures that the VersionNumber behaves correctly when attempted to be converted to JSON.
-	*
-	* @returns A stringified representation of the current version number, prefixed with `v`.
-	*/
-	toJSON() {
-		return this.toString();
-	}
-	/**
-	* Get a string representation of the current version number.
-	*
-	* @returns A stringified representation of the current version number with the prefix.
-	*/
-	toString() {
-		const rawString = `${this.major}.${this.minor}.${this.patch}`;
-		return VersionNumber.formatString(rawString, { omitPrefix: false });
-	}
-};
-const zodVersionNumber = union([
-	string(),
-	tuple([
-		number$1(),
-		number$1(),
-		number$1()
-	]),
-	_instanceof(VersionNumber)
-]).transform((rawVersionNumber) => {
-	return new VersionNumber(rawVersionNumber);
-});
-function _parseZodSchema(parsedResult, input, onError) {
-	if (!parsedResult.success) {
-		if (onError) {
-			if (onError instanceof Error) throw onError;
-			else if (typeof onError === "function") {
-				const evaluatedError = onError(parsedResult.error);
-				if (evaluatedError instanceof Error) throw evaluatedError;
-			}
-		}
-		throw new DataError$1({
-			input,
-			issues: parsedResult.error.issues
-		}, "ZOD_ERROR", `\n\n${prettifyError(parsedResult.error)}\n`);
-	}
-	return parsedResult.data;
-}
-/**
-* An alternative function to zodSchema.parse() that can be used to strictly parse Zod schemas.
-*
-* NOTE: Use `parseZodSchemaAsync` if your schema includes an asynchronous function.
-*
-* @category Parsers
-*
-* @deprecated Please use `az.with(schema).parse(input)` instead.
-*
-* @template SchemaType - The Zod schema type.
-* @template ErrorType - The type of error to throw on invalid data.
-*
-* @param schema - The Zod schema to use in parsing.
-* @param input - The data to parse.
-* @param onError - A custom error to throw on invalid data (defaults to `DataError`). May either be the error itself, or a function that returns the error or nothing. If nothing is returned, the default error is thrown instead.
-*
-* @throws {DataErrorCode} If the given data cannot be parsed according to the schema.
-*
-* @returns The parsed data from the Zod schema.
-*/
-function parseZodSchema(schema, input, onError) {
-	return _parseZodSchema(schema.safeParse(input), input, onError);
-}
-/**
-* An alternative function to zodSchema.parseAsync() that can be used to strictly parse asynchronous Zod schemas.
-*
-* @category Parsers
-*
-* @deprecated Please use `az.with(schema).parseAsync(input)` instead.
-*
-* @template SchemaType - The Zod schema type.
-* @template ErrorType - The type of error to throw on invalid data.
-*
-* @param schema - The Zod schema to use in parsing.
-* @param input - The data to parse.
-* @param onError - A custom error to throw on invalid data (defaults to `DataError`). May either be the error itself, or a function that returns the error or nothing. If nothing is returned, the default error is thrown instead.
-*
-* @throws {DataError} If the given data cannot be parsed according to the schema.
-*
-* @returns The parsed data from the Zod schema.
-*/
-async function parseZodSchemaAsync(schema, input, onError) {
-	return _parseZodSchema(await schema.safeParseAsync(input), input, onError);
-}
-const zodDecimal = preprocess((input) => {
-	if (input instanceof Decimal) return input;
-	if (typeof input === "number" || typeof input === "string") try {
-		return new Decimal(input);
-	} catch {
-		return input;
-	}
-	return input;
-}, _instanceof(Decimal));
-function zodFieldWrapper(schema) {
-	return string().trim().transform((value) => {
-		return value === "" ? null : value;
-	}).pipe(schema);
-}
-const az = {
-	field: zodFieldWrapper,
-	fieldNumber: () => {
-		return number();
-	},
-	versionNumber: () => {
-		return zodVersionNumber;
-	},
-	fieldDate: () => {
-		return date();
-	},
-	decimal: () => {
-		return zodDecimal;
-	},
-	with: (schema) => {
-		return {
-			parse: (input, error) => {
-				return parseZodSchema(schema, input, error);
-			},
-			parseAsync: async (input, error) => {
-				return await parseZodSchemaAsync(schema, input, error);
-			}
-		};
-	}
-};
-/**
-* Get the dependencies from a given dependency group in `package.json`.
-*
-* @category Miscellaneous
-*
-* @param packageInfo - The data coming from `package.json`.
-* @param dependencyGroup - The group to get dependency information about (can be `dependencies` or `devDependencies`).
-*
-* @returns A record consisting of the package names and version ranges from the given dependency group.
-*/
-function getDependenciesFromGroup(packageInfo, dependencyGroup) {
-	return {
-		dependencies: az.with(record(string(), string())).parse(packageInfo.dependencies ?? {}),
-		devDependencies: az.with(record(string(), string())).parse(packageInfo.devDependencies ?? {})
-	}[dependencyGroup];
-}
-function getPackageJsonPath(directory) {
-	return path$1.join(...directory.endsWith("package.json") ? [directory] : [directory, "package.json"]);
-}
-function packageJsonNotFoundError(packagePath) {
-	return new DataError$1({ packagePath: getPackageJsonPath(packagePath) }, "PACKAGE_JSON_NOT_FOUND", "Could not find package.json in directory.");
-}
-async function getPackageJsonContents(directory, options) {
-	const { strict = true } = options ?? {};
-	try {
-		return JSON.parse(await readFile(getPackageJsonPath(directory), "utf-8"));
-	} catch (error) {
-		if (error instanceof Error && "code" in error && error.code === "ENOENT") {
-			if (strict) throw packageJsonNotFoundError(directory);
-			else return null;
-		}
-		throw error;
-	}
-}
-const PackageManager = {
-	NPM: "npm",
-	PNPM: "pnpm"
-};
-// node_modules/.pnpm/@alextheman+utility@5.36.0_zod@4.6.7/node_modules/@alextheman/utility/dist/v6/index.js
-/**
-* Creates an array of numbers within a given range.
-*
-* - The range is inclusive of `start` and exclusive of `stop`.
-* - The sign of `step` must match the direction of the range.
-*
-* @category Array Helpers
-*
-* @param start - The number to start at (inclusive).
-* @param stop - The number to stop at (exclusive).
-* @param step - The step size between numbers, defaulting to 1.
-*
-* @throws {DataError} If `step` is `0`.
-* @throws {DataError} If `step` direction does not match the order of `start` and `stop`.
-*
-* @returns An array of numbers satisfying the range provided.
-*/
-function range(start, stop, step = 1) {
-	const numbers = [];
-	if (step === 0) throw new DataError({ step }, "ZERO_STEP_SIZE", "Step size cannot be zero.");
-	else if (step > 0) {
-		if (start > stop) throw new DataError({
-			start,
-			stop,
-			step
-		}, "INVALID_BOUNDARIES", "The starting value cannot be bigger than the final value if step is positive");
-		for (let i = start; i < stop; i += step) numbers.push(i);
-	} else if (step < 0) {
-		if (start < stop) throw new DataError({
-			start,
-			stop,
-			step
-		}, "INVALID_BOUNDARIES", "The final value cannot be bigger than the starting value if step is negative");
-		for (let i = start; i > stop; i += step) numbers.push(i);
-	}
-	return numbers;
-}
-/**
-* Determines if the given input is a non-nullable object, narrowing the type down as such if it is
-*
-* @category Type Assertions
-*
-* @param input - The input to check
-*
-* @returns `true` if the input is a non-nullable object, and `false` otherwise. The input type will also be narrowed down to be a non-nullable object.
-*/
-function isNonNullableObject(input) {
-	return typeof input === "object" && input !== null;
-}
-/**
-* Determines if the given object contains all of the keys provided.
-*
-* @category Type Assertions
-*
-* @param input - The input object to check.
-* @param keys - The keys expected to be in the input object.
-*
-* @returns `true` if the input object contains all provided keys, and `false` otherwise. The input type will also be narrowed down to be a record with the provided keys with an unknown value type.
-*/
-function objectContainsKeys(input, keys) {
-	const expectedKeys = Array.isArray(keys) ? keys : [keys];
-	if (expectedKeys.length === 0) return false;
-	for (const key of expectedKeys) if (!(key in input)) return false;
-	return true;
-}
-/**
-* Determines if the given input is a non-nullable object, and if that object contains all of the keys provided.
-*
-* @category Type Assertions
-*
-* @param input - The input to check.
-* @param keys - The keys expected to be in the input if it's an object.
-*
-* @returns `true` if the input is an object containing all provided keys, and `false` otherwise. The input type will also be narrowed down to be a record with the provided keys, each with an unknown value type.
-*/
-function containsKeys(input, keys) {
-	return isNonNullableObject(input) && objectContainsKeys(input, keys);
-}
-/**
-* Creates a new array where each element is the result of the provided callback.
-*
-* If the callback returns at least one Promise, the entire result will be wrapped
-* in a `Promise` and resolved with `Promise.all`. Otherwise, a plain array is returned.
-*
-* @category Array Helpers
-*
-* @template ItemType - The return type of the callback (awaited if any items are a Promise) that becomes the type of the array items.
-*
-* @param callback - A function invoked with the current index. May return a value or a Promise.
-* @param length - The desired length of the resulting array.
-* @param options - Extra options to apply if any item is asynchronous.
-*
-* @returns An array of the callback results, or a Promise resolving to one if the callback is async.
-*/
-function fillArray(callback, length = 1, options) {
-	if (options?.sequential) return (async () => {
-		const resolvedArray = [];
-		for (const index of range(0, length)) resolvedArray.push(await callback(index));
-		return resolvedArray;
-	})();
-	const outputArray = Array.from({ length }).fill(null).map((_, index) => {
-		return callback(index);
-	});
-	if (outputArray.some((item) => {
-		return item instanceof Promise || containsKeys(item, "then") && typeof item.then === "function";
-	})) return Promise.all(outputArray);
-	return outputArray;
-}
-/**
-* Creates a new array of tuples, each containing the item at the given index from both arrays.
-*
-* If `secondArray` is shorter than `firstArray`, the second position in the tuple
-* will be `undefined`. Iteration always uses the length of the first array.
-*
-* @category Array Helpers
-*
-* @template FirstArrayItem
-* @template SecondArrayItem
-*
-* @param firstArray - The first array. Each item in this will take up the first tuple spot.
-* @param secondArray - The second array. Each item in this will take up the second tuple spot.
-*
-* @returns An array of `[firstItem, secondItem]` tuples for each index in `firstArray`.
-*/
-function paralleliseArrays(firstArray, secondArray) {
-	const outputArray = [];
-	for (let i = 0; i < firstArray.length; i++) outputArray.push([firstArray[i], secondArray[i]]);
-	return outputArray;
-}
-/**
-* Returns the result of interpolating a template string when given the strings and interpolations separately.
-*
-* You can pass a template string directly by doing:
-*
-* ```
-* interpolate`Template string here`;
-* ```
-*
-* In this case, it will be functionally the same as if you just wrote the template string by itself.
-*
-* @category Tagged Template
-*
-* @template InterpolationsType - The type of the interpolations.
-*
-* @param strings - The strings from the template to process.
-* @param interpolations - An array of all interpolations from the template.
-*
-* @returns A new string with the strings and interpolations from the template applied.
-*/
-function interpolate(strings, ...interpolations) {
-	let result = "";
-	for (const [string, interpolation = ""] of paralleliseArrays(strings, interpolations)) result += string + interpolation;
-	return result;
-}
-function calculateTabSize(line, whitespaceLength) {
-	const potentialWhitespacePart = line.slice(0, whitespaceLength);
-	const trimmedString = line.trimStart();
-	if (potentialWhitespacePart.trim() !== "") return 0;
-	const tabSize = line.length - (trimmedString.length + whitespaceLength);
-	return tabSize < 0 ? 0 : tabSize;
-}
-function getWhitespaceLength(lines) {
-	const [firstNonEmptyLine] = lines.filter((line) => {
-		return line.trim() !== "";
-	});
-	return firstNonEmptyLine.length - firstNonEmptyLine.trimStart().length;
-}
-function reduceLines(lines, { preserveTabs = true }) {
-	const slicedLines = lines.slice(1);
-	const isFirstLineEmpty = lines[0].trim() === "";
-	const whitespaceLength = getWhitespaceLength(isFirstLineEmpty ? lines : slicedLines);
-	return (isFirstLineEmpty ? slicedLines : lines).map((line) => {
-		const tabSize = calculateTabSize(line, whitespaceLength);
-		return (preserveTabs ? fillArray(() => {
-			return " ";
-		}, tabSize).join("") : "") + line.trimStart();
-	}).join("\n");
-}
-/**
-* Applies any options if provided, then removes any extraneous indents from a multi-line template string.
-*
-* You can pass a template string directly by doing:
-*
-* ```typescript
-* normaliseIndents`Template string here
-*     with a new line
-*     and another new line`;
-* ```
-*
-* You may also pass the options first, then invoke the resulting function with a template string:
-*
-* ```typescript
-* normaliseIndents({ preserveTabs: false })`Template string here
-*     with a new line
-*     and another new line`;
-* ```
-*
-* @category Tagged Template
-*
-* @param first - The strings from the template to process, or the options to apply.
-* @param args - An array of all interpolations from the template.
-*
-* @returns An additional function to invoke, or a new string with the strings and interpolations from the template applied, and extraneous indents removed.
-*/
-function normaliseIndents(first, ...args) {
-	if (isNonNullableObject(first) && !Array.isArray(first)) {
-		const options = first;
-		return (strings, ...interpolations) => {
-			return normaliseIndents(strings, ...interpolations, options);
-		};
-	}
-	const strings = first;
-	const options = typeof args[args.length - 1] === "object" && !Array.isArray(args[args.length - 1]) ? args.pop() : {};
-	return reduceLines(interpolate(strings, ...[...args]).split("\n"), options);
-}
 function checkCaughtError(error, check, options) {
 	if (check(error)) {
 		if (options?.expectedCode && error.code !== options.expectedCode) throw new Error(normaliseIndents`The error code on the thrown error does not match the expected error code.
@@ -32223,6 +31333,719 @@ var DataError = class DataError extends CodeError {
 		};
 	}
 };
+/**
+* Creates an array of numbers within a given range.
+*
+* - The range is inclusive of `start` and exclusive of `stop`.
+* - The sign of `step` must match the direction of the range.
+*
+* @category Array Helpers
+*
+* @param start - The number to start at (inclusive).
+* @param stop - The number to stop at (exclusive).
+* @param step - The step size between numbers, defaulting to 1.
+*
+* @throws {DataError} If `step` is `0`.
+* @throws {DataError} If `step` direction does not match the order of `start` and `stop`.
+*
+* @returns An array of numbers satisfying the range provided.
+*/
+function range(start, stop, step = 1) {
+	const numbers = [];
+	if (step === 0) throw new DataError({ step }, "ZERO_STEP_SIZE", "Step size cannot be zero.");
+	else if (step > 0) {
+		if (start > stop) throw new DataError({
+			start,
+			stop,
+			step
+		}, "INVALID_BOUNDARIES", "The starting value cannot be bigger than the final value if step is positive");
+		for (let i = start; i < stop; i += step) numbers.push(i);
+	} else if (step < 0) {
+		if (start < stop) throw new DataError({
+			start,
+			stop,
+			step
+		}, "INVALID_BOUNDARIES", "The final value cannot be bigger than the starting value if step is negative");
+		for (let i = start; i > stop; i += step) numbers.push(i);
+	}
+	return numbers;
+}
+/**
+* Asserts that a given input is not `undefined`, and throws a DataError if it does.
+*
+* If no error is thrown from this, the input type gets narrowed down to not include `undefined`.
+*
+* @category Type Assertions
+*
+* @template InputType The type of the input.
+*
+* @param input - The input to assert against.
+*
+* @throws {DataError} If the input is `undefined`.
+*/
+function assertNotUndefined(input) {
+	if (input === void 0) throw new DataError({ input }, "UNDEFINED_INPUT", "Expected the input not to be undefined");
+}
+/**
+* Determines if the given input is a non-nullable object, narrowing the type down as such if it is
+*
+* @category Type Assertions
+*
+* @param input - The input to check
+*
+* @returns `true` if the input is a non-nullable object, and `false` otherwise. The input type will also be narrowed down to be a non-nullable object.
+*/
+function isNonNullableObject(input) {
+	return typeof input === "object" && input !== null;
+}
+/**
+* Determines if the given object contains all of the keys provided.
+*
+* @category Type Assertions
+*
+* @param input - The input object to check.
+* @param keys - The keys expected to be in the input object.
+*
+* @returns `true` if the input object contains all provided keys, and `false` otherwise. The input type will also be narrowed down to be a record with the provided keys with an unknown value type.
+*/
+function objectContainsKeys(input, keys) {
+	const expectedKeys = Array.isArray(keys) ? keys : [keys];
+	if (expectedKeys.length === 0) return false;
+	for (const key of expectedKeys) if (!(key in input)) return false;
+	return true;
+}
+/**
+* Determines if the given input is a non-nullable object, and if that object contains all of the keys provided.
+*
+* @category Type Assertions
+*
+* @param input - The input to check.
+* @param keys - The keys expected to be in the input if it's an object.
+*
+* @returns `true` if the input is an object containing all provided keys, and `false` otherwise. The input type will also be narrowed down to be a record with the provided keys, each with an unknown value type.
+*/
+function containsKeys(input, keys) {
+	return isNonNullableObject(input) && objectContainsKeys(input, keys);
+}
+/**
+* Creates a new array where each element is the result of the provided callback.
+*
+* If the callback returns at least one Promise, the entire result will be wrapped
+* in a `Promise` and resolved with `Promise.all`. Otherwise, a plain array is returned.
+*
+* @category Array Helpers
+*
+* @template ItemType - The return type of the callback (awaited if any items are a Promise) that becomes the type of the array items.
+*
+* @param callback - A function invoked with the current index. May return a value or a Promise.
+* @param length - The desired length of the resulting array.
+* @param options - Extra options to apply if any item is asynchronous.
+*
+* @returns An array of the callback results, or a Promise resolving to one if the callback is async.
+*/
+function fillArray(callback, length = 1, options) {
+	if (options?.sequential) return (async () => {
+		const resolvedArray = [];
+		for (const index of range(0, length)) resolvedArray.push(await callback(index));
+		return resolvedArray;
+	})();
+	const outputArray = Array.from({ length }).fill(null).map((_, index) => {
+		return callback(index);
+	});
+	if (outputArray.some((item) => {
+		return item instanceof Promise || containsKeys(item, "then") && typeof item.then === "function";
+	})) return Promise.all(outputArray);
+	return outputArray;
+}
+/**
+* Creates a new array of tuples, each containing the item at the given index from both arrays.
+*
+* If `secondArray` is shorter than `firstArray`, the second position in the tuple
+* will be `undefined`. Iteration always uses the length of the first array.
+*
+* @category Array Helpers
+*
+* @template FirstArrayItem
+* @template SecondArrayItem
+*
+* @param firstArray - The first array. Each item in this will take up the first tuple spot.
+* @param secondArray - The second array. Each item in this will take up the second tuple spot.
+*
+* @returns An array of `[firstItem, secondItem]` tuples for each index in `firstArray`.
+*/
+function paralleliseArrays(firstArray, secondArray) {
+	const outputArray = [];
+	for (let i = 0; i < firstArray.length; i++) outputArray.push([firstArray[i], secondArray[i]]);
+	return outputArray;
+}
+/**
+* Converts a string to an integer and throws an error if it cannot be converted.
+*
+* @category Parsers
+*
+* @param string - A string to convert into a number.
+* @param radix - A value between 2 and 36 that specifies the base of the number in string. If this argument is not supplied, strings with a prefix of '0x' are considered hexadecimal. All other strings are considered decimal.
+*
+* @throws {DataError} If the provided string cannot safely be converted to an integer.
+*
+* @returns The integer parsed from the input string.
+*/
+function parseIntStrict(string, radix) {
+	const trimmedString = string.trim();
+	const maxAllowedAlphabeticalCharacter = radix && radix > 10 && radix <= 36 ? String.fromCharCode(87 + radix - 1) : void 0;
+	if (!(radix && radix > 10 && radix <= 36 ? new RegExp(`^[+-]?[0-9a-${maxAllowedAlphabeticalCharacter}]+$`, "i") : /^[+-]?\d+$/).test(trimmedString)) throw new DataError(radix ? {
+		string,
+		radix
+	} : { string }, "INTEGER_PARSING_ERROR", `Only numeric values${radix && radix > 10 && radix <= 36 ? ` or character${radix !== 11 ? "s" : ""} A${radix !== 11 ? `-${maxAllowedAlphabeticalCharacter?.toUpperCase()} ` : " "}` : " "}are allowed.`);
+	if (radix && radix < 10 && trimmedString.replace(/^[+-]/, "").split("").some((character) => {
+		return parseInt(character) >= radix;
+	})) throw new DataError({
+		string,
+		radix
+	}, "INTEGER_PARSING_ERROR", "Value contains one or more digits outside of the range of the given radix.");
+	const parseIntResult = parseInt(trimmedString, radix);
+	if (isNaN(parseIntResult)) throw new DataError({ string }, "INTEGER_PARSING_ERROR", "Value is not a valid integer.");
+	return parseIntResult;
+}
+/**
+* Represents the three common software version types.
+*
+* @category Types
+*/
+const VersionType = {
+	MAJOR: "major",
+	MINOR: "minor",
+	PATCH: "patch",
+	PRE_RELEASE: "pre-release"
+};
+/**
+* Returns the result of interpolating a template string when given the strings and interpolations separately.
+*
+* You can pass a template string directly by doing:
+*
+* ```
+* interpolate`Template string here`;
+* ```
+*
+* In this case, it will be functionally the same as if you just wrote the template string by itself.
+*
+* @category Tagged Template
+*
+* @template InterpolationsType - The type of the interpolations.
+*
+* @param strings - The strings from the template to process.
+* @param interpolations - An array of all interpolations from the template.
+*
+* @returns A new string with the strings and interpolations from the template applied.
+*/
+function interpolate(strings, ...interpolations) {
+	let result = "";
+	for (const [string, interpolation = ""] of paralleliseArrays(strings, interpolations)) result += string + interpolation;
+	return result;
+}
+function calculateTabSize(line, whitespaceLength) {
+	const potentialWhitespacePart = line.slice(0, whitespaceLength);
+	const trimmedString = line.trimStart();
+	if (potentialWhitespacePart.trim() !== "") return 0;
+	const tabSize = line.length - (trimmedString.length + whitespaceLength);
+	return tabSize < 0 ? 0 : tabSize;
+}
+function getWhitespaceLength(lines) {
+	const [firstNonEmptyLine] = lines.filter((line) => {
+		return line.trim() !== "";
+	});
+	return firstNonEmptyLine.length - firstNonEmptyLine.trimStart().length;
+}
+function reduceLines(lines, { preserveTabs = true }) {
+	const slicedLines = lines.slice(1);
+	const isFirstLineEmpty = lines[0].trim() === "";
+	const whitespaceLength = getWhitespaceLength(isFirstLineEmpty ? lines : slicedLines);
+	return (isFirstLineEmpty ? slicedLines : lines).map((line) => {
+		const tabSize = calculateTabSize(line, whitespaceLength);
+		return (preserveTabs ? fillArray(() => {
+			return " ";
+		}, tabSize).join("") : "") + line.trimStart();
+	}).join("\n");
+}
+/**
+* Applies any options if provided, then removes any extraneous indents from a multi-line template string.
+*
+* You can pass a template string directly by doing:
+*
+* ```typescript
+* normaliseIndents`Template string here
+*     with a new line
+*     and another new line`;
+* ```
+*
+* You may also pass the options first, then invoke the resulting function with a template string:
+*
+* ```typescript
+* normaliseIndents({ preserveTabs: false })`Template string here
+*     with a new line
+*     and another new line`;
+* ```
+*
+* @category Tagged Template
+*
+* @param first - The strings from the template to process, or the options to apply.
+* @param args - An array of all interpolations from the template.
+*
+* @returns An additional function to invoke, or a new string with the strings and interpolations from the template applied, and extraneous indents removed.
+*/
+function normaliseIndents(first, ...args) {
+	if (isNonNullableObject(first) && !Array.isArray(first)) {
+		const options = first;
+		return (strings, ...interpolations) => {
+			return normaliseIndents(strings, ...interpolations, options);
+		};
+	}
+	const strings = first;
+	const options = typeof args[args.length - 1] === "object" && !Array.isArray(args[args.length - 1]) ? args.pop() : {};
+	return reduceLines(interpolate(strings, ...[...args]).split("\n"), options);
+}
+var PreReleaseDataClass = class {
+	/** The pre-release type. Can be one of `alpha`, `beta`, or `rc`. */
+	type;
+	/** The pre-release number. */
+	number;
+	#major;
+	#minor;
+	#patch;
+	constructor({ major, minor, patch }, { type, number }) {
+		this.#major = major;
+		this.#minor = minor;
+		this.#patch = patch;
+		this.type = type;
+		this.number = number;
+	}
+	/**
+	* Advances the pre-release version type, according to the following:
+	*
+	* - `alpha` gets advanced to `beta`.
+	* - `beta` gets advanced to `rc`.
+	* - `rc` gets advanced to `patch`, and is therefore considered stable.
+	*
+	* @returns A new `VersionNumber` instance with the advancement applied.
+	*/
+	advance() {
+		switch (this.type) {
+			case "alpha": return new VersionNumber([
+				this.#major,
+				this.#minor,
+				this.#patch,
+				"beta",
+				0
+			]);
+			case "beta": return new VersionNumber([
+				this.#major,
+				this.#minor,
+				this.#patch,
+				"rc",
+				0
+			]);
+			case "rc": return new VersionNumber([
+				this.#major,
+				this.#minor,
+				this.#patch
+			]);
+			default: throw this.type;
+		}
+	}
+};
+/**
+* Represents a software version number, considered to be made up of a major, minor, and patch part.
+*
+* @category Types
+*/
+var VersionNumber = class VersionNumber {
+	static NON_NEGATIVE_TUPLE_ERROR = "Input array must be a tuple of three non-negative integers, along with an optional pre-release type and number as the respective fourth and fifth items.";
+	/** The major number. Increments when a feature is removed or changed in a way that is not backwards-compatible with the previous release. */
+	major = 0;
+	/** The minor number. Increments when a new feature is added/deprecated and is expected to be backwards-compatible with the previous release. */
+	minor = 0;
+	/** The patch number. Increments when the next release is fixing a bug or doing a small refactor that should not be noticeable in practice. */
+	patch = 0;
+	/** The pre-release data if it is a pre-release. If there is no pre-release data this will be `null`. */
+	preRelease = null;
+	/**
+	* @param input - The input to create a new instance of `VersionNumber` from.
+	*/
+	constructor(input) {
+		if (input instanceof VersionNumber) {
+			this.major = input.major;
+			this.minor = input.minor;
+			this.patch = input.patch;
+			this.preRelease = input.preRelease;
+		} else if (typeof input === "string") {
+			const result = VERSION_NUMBER_REGEX.exec(input);
+			if (result === null) throw new DataError({ input }, "INVALID_VERSION", `"${input}" is not a valid version number. Version numbers must be of the format "X.Y.Z", "vX.Y.Z", "X.Y.Z-(alpha|beta|rc).A", or "vX.Y.Z-(alpha|beta|rc).A" where X, Y, Z, and A are non-negative integers.`);
+			assertNotUndefined(result.groups);
+			const { major, minor, patch, preReleaseType, preReleaseNumber } = result.groups;
+			this.major = parseIntStrict(major);
+			this.minor = parseIntStrict(minor);
+			this.patch = parseIntStrict(patch);
+			if (preReleaseType && !preReleaseNumber || preReleaseNumber && !preReleaseType) throw new DataError({ input }, "INVALID_PRE_RELEASE_DATA", "If it is a pre-release version, both the pre-release type and pre-release number must be present.");
+			if (preReleaseNumber && preReleaseType) this.preRelease = new PreReleaseDataClass(this, {
+				type: az.with(_enum(PreReleaseType)).parse(preReleaseType),
+				number: parseIntStrict(preReleaseNumber)
+			});
+		} else if (Array.isArray(input)) {
+			function parseVersionNumberPart(rawNumber) {
+				return az.with(int().nonnegative()).parse(rawNumber, (error) => {
+					if (error.issues.map((issue) => {
+						return issue.code;
+					}).includes("too_small")) return new DataError({ input }, "NEGATIVE_INPUTS", VersionNumber.NON_NEGATIVE_TUPLE_ERROR);
+					else return new DataError({ input }, "INTEGER_PARSING_ERROR", VersionNumber.NON_NEGATIVE_TUPLE_ERROR);
+				});
+			}
+			if (input.length === 3) {
+				const [major, minor, patch] = input.map(parseVersionNumberPart);
+				this.major = major;
+				this.minor = minor;
+				this.patch = patch;
+			} else if (input.length === 5) {
+				const [rawMajor, rawMinor, rawPatch, rawPreReleaseType, rawPreReleaseNumber] = input;
+				this.major = parseVersionNumberPart(rawMajor);
+				this.minor = parseVersionNumberPart(rawMinor);
+				this.patch = parseVersionNumberPart(rawPatch);
+				this.preRelease = new PreReleaseDataClass(this, {
+					type: az.with(_enum(PreReleaseType)).parse(rawPreReleaseType),
+					number: parseVersionNumberPart(rawPreReleaseNumber)
+				});
+			} else throw new DataError({ input }, "INVALID_LENGTH", VersionNumber.NON_NEGATIVE_TUPLE_ERROR);
+		} else throw new DataError({ input }, "INVALID_INPUT", normaliseIndents`
+        The provided input can not be parsed into a valid version number.
+        Expected one of the following:
+         - A string of format \`X.Y.Z\`.
+         - A string of format \`vX.Y.Z\`.
+         - A string of format \`vX.Y.Z-(${Object.values(PreReleaseType).join("|")}).A\`, not including the brackets.
+         - A tuple of three numbers.
+         - A tuple of three numbers, followed by a pre-release type and pre-release number.
+         - Another \`VersionNumber\` instance.
+      `);
+	}
+	/**
+	* Gets the current version type of the current instance of `VersionNumber`.
+	*
+	* @returns Either `"major"`, `"minor"`, or `"patch"`, depending on the version type.
+	*/
+	get type() {
+		if (this.preRelease !== null) return VersionType.PRE_RELEASE;
+		if (this.minor === 0 && this.patch === 0) return VersionType.MAJOR;
+		if (this.patch === 0) return VersionType.MINOR;
+		return VersionType.PATCH;
+	}
+	static formatString(input, options) {
+		if (options?.omitPrefix) return input.startsWith("v") ? input.slice(1) : input;
+		return input.startsWith("v") ? input : `v${input}`;
+	}
+	/**
+	* Compares two given `VersionNumber` instances depending on order.
+	*
+	* @param first - The first version number to compare.
+	* @param second - The second version number to compare.
+	*
+	* @returns 0 if the version numbers are equal, 1 if the first version number is bigger than the second, and -1 if the first version number is smaller than the second.
+	*/
+	static compare(first, second) {
+		if (first.major > second.major) return 1;
+		else if (first.major < second.major) return -1;
+		if (first.minor > second.minor) return 1;
+		else if (first.minor < second.minor) return -1;
+		if (first.patch > second.patch) return 1;
+		else if (first.patch < second.patch) return -1;
+		if (first.preRelease === null && second.preRelease !== null) return 1;
+		else if (first.preRelease !== null && second.preRelease === null) return -1;
+		else if (first.preRelease !== null && second.preRelease !== null) {
+			if (preReleaseOrder[first.preRelease.type] === preReleaseOrder[second.preRelease.type]) {
+				if (first.preRelease.number > second.preRelease.number) return 1;
+				else if (first.preRelease.number < second.preRelease.number) return -1;
+			} else if (preReleaseOrder[first.preRelease.type] > preReleaseOrder[second.preRelease.type]) return 1;
+			else if (preReleaseOrder[first.preRelease.type] < preReleaseOrder[second.preRelease.type]) return -1;
+		}
+		return 0;
+	}
+	/**
+	* Checks if the provided version numbers have the exact same major, minor, and patch numbers.
+	*
+	* @param first - The first version number to compare.
+	* @param second - The second version number to compare.
+	*
+	* @returns `true` if the provided version numbers have exactly the same major, minor, and patch numbers, and returns `false` otherwise.
+	*/
+	static isEqual(first, second) {
+		return VersionNumber.compare(first, second) === 0;
+	}
+	/**
+	* Get a formatted string representation of the current version number
+	*
+	* @param options - Options to apply to the string formatting.
+	*
+	* @returns A formatted string representation of the current version number with the options applied.
+	*/
+	format(options) {
+		let baseOutput = `${this.major}`;
+		if (!options?.omitMinor) {
+			baseOutput += `.${this.minor}`;
+			if (!options?.omitPatch) {
+				baseOutput += `.${this.patch}`;
+				if (!options?.omitPreRelease && this.preRelease !== null) baseOutput += `-${this.preRelease.type}.${this.preRelease.number}`;
+			}
+		}
+		return VersionNumber.formatString(baseOutput, { omitPrefix: options?.omitPrefix });
+	}
+	/**
+	* Increments the current version number by the given increment type, returning the result as a new reference in memory.
+	*
+	* @param incrementType - The type of increment. Can be one of the following:
+	* - `"major"`: Change the major version `v1.2.3` → `v2.0.0`
+	* - `"minor"`: Change the minor version `v1.2.3` → `v1.3.0`
+	* - `"patch"`: Change the patch version `v1.2.3` → `v1.2.4`
+	* @param incrementAmount - The amount to increment by (defaults to 1).
+	*
+	* @returns A new instance of `VersionNumber` with the increment applied.
+	*/
+	increment(incrementType, incrementAmount = 1) {
+		const incrementBy = az.with(int()).parse(incrementAmount);
+		try {
+			switch (incrementType) {
+				case "major": return new VersionNumber([
+					this.major + incrementBy,
+					0,
+					0
+				]);
+				case "minor": return new VersionNumber([
+					this.major,
+					this.minor + incrementBy,
+					0
+				]);
+				case "patch": return new VersionNumber([
+					this.major,
+					this.minor,
+					this.patch + incrementBy
+				]);
+				case "pre-release":
+					if (this.preRelease === null) throw new DataError({ currentVersion: this.toString() }, "NOT_PRE_RELEASE", "Cannot increment the pre-release number because this is not a pre-release version.");
+					return new VersionNumber([
+						this.major,
+						this.minor,
+						this.patch,
+						this.preRelease.type,
+						this.preRelease.number + incrementBy
+					]);
+				default: throw incrementType;
+			}
+		} catch (error) {
+			if (DataError.checkWithCode(error, "NEGATIVE_INPUTS")) throw new DataError({
+				currentVersion: this.toString(),
+				calculatedRawVersion: `v${error.data.input.length === 3 ? error.data.input.join(".") : `${error.data.input[0]}.${error.data.input[1]}.${error.data.input[2]}-${error.data.input[3]}.${error.data.input[4]}`}`,
+				incrementAmount
+			}, "NEGATIVE_VERSION", "Cannot apply this increment amount as it would lead to a negative version number.");
+			else throw error;
+		}
+	}
+	/**
+	* Checks if the current `VersionNumber` instance is bigger than the input `VersionNumber`.
+	*
+	* @param comparator - The `VersionNumber` to compare against.
+	*
+	* @returns `true` if the instance is bigger than the input, and `false` otherwise
+	*/
+	isGreaterThan(comparator) {
+		return VersionNumber.compare(this, comparator) === 1;
+	}
+	/**
+	* Checks if the current `VersionNumber` instance is smaller than the input `VersionNumber`.
+	*
+	* @param comparator - The `VersionNumber` to compare against.
+	*
+	* @returns `true` if the instance is smaller than the input, and `false` otherwise
+	*/
+	isLessThan(comparator) {
+		return VersionNumber.compare(this, comparator) === -1;
+	}
+	/**
+	* Ensures that the VersionNumber behaves correctly when attempted to be coerced to a string.
+	*
+	* @param hint - Not used as of now, but generally used to help with numeric coercion, I think (which we most likely do not need for version numbers).
+	*
+	* @returns A stringified representation of the current version number, prefixed with `v`.
+	*/
+	[Symbol.toPrimitive](hint) {
+		if (hint === "number") throw new DataError({ thisVersion: this.toString() }, "INVALID_COERCION", "VersionNumber cannot be coerced to a number type.");
+		return this.toString();
+	}
+	/**
+	* Ensures that the VersionNumber behaves correctly when attempted to be converted to JSON.
+	*
+	* @returns A stringified representation of the current version number, prefixed with `v`.
+	*/
+	toJSON() {
+		return this.toString();
+	}
+	/**
+	* Get a string representation of the current version number.
+	*
+	* @returns A stringified representation of the current version number with the prefix.
+	*/
+	toString() {
+		const rawString = this.preRelease === null ? `${this.major}.${this.minor}.${this.patch}` : `${this.major}.${this.minor}.${this.patch}-${this.preRelease.type}.${this.preRelease.number}`;
+		return VersionNumber.formatString(rawString, { omitPrefix: false });
+	}
+};
+const zodVersionNumber = union([
+	string(),
+	tuple([
+		number$1(),
+		number$1(),
+		number$1()
+	]),
+	tuple([
+		number$1(),
+		number$1(),
+		number$1(),
+		_enum(PreReleaseType),
+		number$1()
+	]),
+	_instanceof(VersionNumber)
+]).transform((rawVersionNumber) => {
+	return new VersionNumber(rawVersionNumber);
+});
+function _parseZodSchema(parsedResult, input, onError) {
+	if (!parsedResult.success) {
+		if (onError) {
+			if (onError instanceof Error) throw onError;
+			else if (typeof onError === "function") {
+				const evaluatedError = onError(parsedResult.error);
+				if (evaluatedError instanceof Error) throw evaluatedError;
+			}
+		}
+		throw new DataError({
+			input,
+			issues: parsedResult.error.issues
+		}, "ZOD_ERROR", `\n\n${prettifyError(parsedResult.error)}\n`);
+	}
+	return parsedResult.data;
+}
+function parseZodSchema(schema, input, onError) {
+	return _parseZodSchema(schema.safeParse(input), input, onError);
+}
+async function parseZodSchemaAsync(schema, input, onError) {
+	return _parseZodSchema(await schema.safeParseAsync(input), input, onError);
+}
+const zodDecimal = preprocess((input) => {
+	if (input instanceof Decimal) return input;
+	if (typeof input === "number" || typeof input === "string") try {
+		return new Decimal(input);
+	} catch {
+		return input;
+	}
+	return input;
+}, _instanceof(Decimal));
+function zodFieldWrapper(schema) {
+	return string().trim().transform((value) => {
+		return value === "" ? null : value;
+	}).pipe(schema);
+}
+const az = {
+	field: zodFieldWrapper,
+	fieldNumber: () => {
+		return number();
+	},
+	versionNumber: () => {
+		return zodVersionNumber;
+	},
+	fieldDate: () => {
+		return date();
+	},
+	decimal: () => {
+		return zodDecimal;
+	},
+	/**
+	* Perform operations based on a given schema.
+	*
+	* @template SchemaType - The Zod schema type.
+	*
+	* @param schema - The schema to use.
+	*
+	* @returns An object containing methods to act on the input schema.
+	*/
+	with: (schema) => {
+		return {
+			/**
+			* An alternative to zodSchema.parse() that can be used to strictly parse Zod schemas.
+			*
+			* NOTE: Use `parseZodSchemaAsync` if your schema includes an asynchronous function.
+			*
+			* @template ErrorType - The type of error to throw on invalid data.
+			*
+			* @param input - The data to parse.
+			* @param onError - A custom error to throw on invalid data (defaults to `DataError`). May either be the error itself, or a function that returns the error or nothing. If nothing is returned, the default error is thrown instead.
+			*
+			* @throws {DataErrorCode} If the given data cannot be parsed according to the schema.
+			*
+			* @returns The parsed data from the Zod schema.
+			*/
+			parse: (input, error) => {
+				return parseZodSchema(schema, input, error);
+			},
+			/**
+			* An alternative function to zodSchema.parseAsync() that can be used to strictly parse asynchronous Zod schemas.
+			*
+			* @template ErrorType - The type of error to throw on invalid data.
+			*
+			* @param input - The data to parse.
+			* @param onError - A custom error to throw on invalid data (defaults to `DataError`). May either be the error itself, or a function that returns the error or nothing. If nothing is returned, the default error is thrown instead.
+			*
+			* @throws {DataError} If the given data cannot be parsed according to the schema.
+			*
+			* @returns The parsed data from the Zod schema.
+			*/
+			parseAsync: async (input, error) => {
+				return await parseZodSchemaAsync(schema, input, error);
+			}
+		};
+	}
+};
+/**
+* Get the dependencies from a given dependency group in `package.json`.
+*
+* @category Miscellaneous
+*
+* @param packageInfo - The data coming from `package.json`.
+* @param dependencyGroup - The group to get dependency information about (can be `dependencies` or `devDependencies`).
+*
+* @returns A record consisting of the package names and version ranges from the given dependency group.
+*/
+function getDependenciesFromGroup(packageInfo, dependencyGroup) {
+	return {
+		dependencies: az.with(record(string(), string())).parse(packageInfo.dependencies ?? {}),
+		devDependencies: az.with(record(string(), string())).parse(packageInfo.devDependencies ?? {})
+	}[dependencyGroup];
+}
+function getPackageJsonPath(directory) {
+	return path$1.join(...directory.endsWith("package.json") ? [directory] : [directory, "package.json"]);
+}
+function packageJsonNotFoundError(packagePath) {
+	return new DataError({ packagePath: getPackageJsonPath(packagePath) }, "PACKAGE_JSON_NOT_FOUND", "Could not find package.json in directory.");
+}
+async function getPackageJsonContents(directory, options) {
+	const { strict = true } = options ?? {};
+	try {
+		return JSON.parse(await readFile(getPackageJsonPath(directory), "utf-8"));
+	} catch (error) {
+		if (error instanceof Error && "code" in error && error.code === "ENOENT") {
+			if (strict) throw packageJsonNotFoundError(directory);
+			else return null;
+		}
+		throw error;
+	}
+}
+const PackageManager = {
+	NPM: "npm",
+	PNPM: "pnpm"
+};
 // src/composite/safe-npm-dependency-global-install/getInstallVersion.ts
 const ResolvedFromMessage = {
 	WORKFLOW_INPUT: "resolved from workflow input",
@@ -32233,7 +32056,7 @@ function getInstallVersion({ dependencies, packageName, versionRange, strictVers
 	if (versionRange) return [versionRange, `Installing ${packageName}@${versionRange} (${ResolvedFromMessage.WORKFLOW_INPUT})`];
 	else if (packageName in dependencies) return [dependencies[packageName], `Installing ${packageName}@${dependencies[packageName]} (${ResolvedFromMessage.PACKAGE_JSON})`];
 	else if (!strictVersionResolution) return ["latest", `Installing ${packageName}@latest (${ResolvedFromMessage.FALLBACK})`];
-	throw new DataError({
+	throw new DataError$1({
 		packageName,
 		strictVersionResolution,
 		packageFoundInDependencies: packageName in dependencies,

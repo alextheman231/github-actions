@@ -1,6 +1,6 @@
 import type { ObjectValue } from "@alextheman/utility";
 
-import { DataError } from "@alextheman/utility/v6";
+import { DataError } from "@alextheman/utility";
 
 interface GetInstallVersionArguments {
   dependencies: Record<string, string>;
