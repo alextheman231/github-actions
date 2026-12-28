@@ -2785,30 +2785,30 @@ var require_llhttp_simd_wasm = /* @__PURE__ */ __commonJSMin(((exports, module) 
 }));
 // node_modules/.pnpm/undici@6.29.2/node_modules/undici/lib/web/fetch/constants.js
 var require_constants$2 = /* @__PURE__ */ __commonJSMin(((exports, module) => {
-	const corsSafeListedMethods = [
+	const corsSafeListedMethods = /** @type {const} */ ([
 		"GET",
 		"HEAD",
 		"POST"
-	];
+	]);
 	const corsSafeListedMethodsSet = new Set(corsSafeListedMethods);
-	const nullBodyStatus = [
+	const nullBodyStatus = /** @type {const} */ ([
 		101,
 		204,
 		205,
 		304
-	];
-	const redirectStatus = [
+	]);
+	const redirectStatus = /** @type {const} */ ([
 		301,
 		302,
 		303,
 		307,
 		308
-	];
+	]);
 	const redirectStatusSet = new Set(redirectStatus);
 	/**
 	* @see https://fetch.spec.whatwg.org/#block-bad-port
 	*/
-	const badPorts = [
+	const badPorts = /** @type {const} */ ([
 		"1",
 		"7",
 		"9",
@@ -2891,12 +2891,12 @@ var require_constants$2 = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 		"6679",
 		"6697",
 		"10080"
-	];
+	]);
 	const badPortsSet = new Set(badPorts);
 	/**
 	* @see https://w3c.github.io/webappsec-referrer-policy/#referrer-policies
 	*/
-	const referrerPolicy = [
+	const referrerPolicy = /** @type {const} */ ([
 		"",
 		"no-referrer",
 		"no-referrer-when-downgrade",
@@ -2906,63 +2906,63 @@ var require_constants$2 = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 		"origin-when-cross-origin",
 		"strict-origin-when-cross-origin",
 		"unsafe-url"
-	];
+	]);
 	const referrerPolicySet = new Set(referrerPolicy);
-	const requestRedirect = [
+	const requestRedirect = /** @type {const} */ ([
 		"follow",
 		"manual",
 		"error"
-	];
-	const safeMethods = [
+	]);
+	const safeMethods = /** @type {const} */ ([
 		"GET",
 		"HEAD",
 		"OPTIONS",
 		"TRACE"
-	];
+	]);
 	const safeMethodsSet = new Set(safeMethods);
-	const requestMode = [
+	const requestMode = /** @type {const} */ ([
 		"navigate",
 		"same-origin",
 		"no-cors",
 		"cors"
-	];
-	const requestCredentials = [
+	]);
+	const requestCredentials = /** @type {const} */ ([
 		"omit",
 		"same-origin",
 		"include"
-	];
-	const requestCache = [
+	]);
+	const requestCache = /** @type {const} */ ([
 		"default",
 		"no-store",
 		"reload",
 		"no-cache",
 		"force-cache",
 		"only-if-cached"
-	];
+	]);
 	/**
 	* @see https://fetch.spec.whatwg.org/#request-body-header-name
 	*/
-	const requestBodyHeader = [
+	const requestBodyHeader = /** @type {const} */ ([
 		"content-encoding",
 		"content-language",
 		"content-location",
 		"content-type",
 		"content-length"
-	];
+	]);
 	/**
 	* @see https://fetch.spec.whatwg.org/#enumdef-requestduplex
 	*/
-	const requestDuplex = ["half"];
+	const requestDuplex = /** @type {const} */ (["half"]);
 	/**
 	* @see http://fetch.spec.whatwg.org/#forbidden-method
 	*/
-	const forbiddenMethods = [
+	const forbiddenMethods = /** @type {const} */ ([
 		"CONNECT",
 		"TRACE",
 		"TRACK"
-	];
+	]);
 	const forbiddenMethodsSet = new Set(forbiddenMethods);
-	const subresource = [
+	const subresource = /** @type {const} */ ([
 		"audio",
 		"audioworklet",
 		"font",
@@ -2975,7 +2975,7 @@ var require_constants$2 = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 		"video",
 		"xslt",
 		""
-	];
+	]);
 	module.exports = {
 		subresource,
 		forbiddenMethods,
@@ -3702,6 +3702,7 @@ var require_util$6 = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 			"sha512"
 		];
 		supportedHashes = crypto.getHashes().filter((hash) => possibleRelevantHashes.includes(hash));
+		/* c8 ignore next 3 */
 	} catch {}
 	function responseURL(response) {
 		const urlList = response.urlList;
@@ -14244,6 +14245,7 @@ var require_frame = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	let bufIdx = BUFFER_SIZE;
 	try {
 		crypto = __require("node:crypto");
+		/* c8 ignore next 3 */
 	} catch {
 		crypto = { randomFillSync: function randomFillSync(buffer, _offset, _size) {
 			for (let i = 0; i < buffer.length; ++i) buffer[i] = Math.random() * 255 | 0;
@@ -14321,6 +14323,7 @@ var require_connection = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	let crypto;
 	try {
 		crypto = __require("node:crypto");
+		/* c8 ignore next 3 */
 	} catch {}
 	/**
 	* @see https://websockets.spec.whatwg.org/#concept-websocket-establish
@@ -16892,7 +16895,7 @@ function hide(inst, key, value) {
 	return own(inst, key, value, false);
 }
 /** Adds members a table derives from the instance: each builds on first read and shadows as own data, and assignment shadows the same way, as when these were own properties. */
-/* @__NO_SIDE_EFFECTS__ */
+/*@__NO_SIDE_EFFECTS__*/
 function derived(computes, table) {
 	for (const key in computes) {
 		const compute = computes[key];
@@ -17043,8 +17046,10 @@ function newError(Definition) {
 	}
 	return new Definition();
 }
-/* @__NO_SIDE_EFFECTS__ */
-function $constructor(name, initializer, proto, params) {
+/*@__NO_SIDE_EFFECTS__*/
+function $constructor(name, initializer, 
+/** This trait's members, installed once on every prototype that composes it. They cannot be declared in the initializer above: that runs per instance, and the prototype is shared. */
+proto, params) {
 	function Internals(def) {
 		this.def = def;
 		this.constr = _;
@@ -18592,7 +18597,7 @@ const $ZodObject = /*@__PURE__*/ $constructor("$ZodObject", (inst, def) => {
 		}
 		return propValues;
 	});
-	const isObject$1 = isObject;
+	const isObject$2 = isObject;
 	const catchall = def.catchall;
 	let value;
 	const memo = globalConfig.memoizer;
@@ -18600,7 +18605,7 @@ const $ZodObject = /*@__PURE__*/ $constructor("$ZodObject", (inst, def) => {
 	inst._zod.parse = (payload, ctx) => {
 		value ?? (value = _normalized.value);
 		const input = payload.value;
-		if (!isObject$1(input)) {
+		if (!isObject$2(input)) {
 			payload.issues.push({
 				expected: "object",
 				code: "invalid_type",
@@ -18730,7 +18735,7 @@ const $ZodObjectJIT = /*@__PURE__*/ $constructor("$ZodObjectJIT", (inst, def) =>
 		return doc.compile();
 	};
 	let fastpass;
-	const isObject$2 = isObject;
+	const isObject$1 = isObject;
 	const jit = !globalConfig.jitless;
 	const fastEnabled = jit && allowsEval.value;
 	const catchall = def.catchall;
@@ -18738,7 +18743,7 @@ const $ZodObjectJIT = /*@__PURE__*/ $constructor("$ZodObjectJIT", (inst, def) =>
 	inst._zod.parse = (payload, ctx) => {
 		value ?? (value = _normalized.value);
 		const input = payload.value;
-		if (!isObject$2(input)) {
+		if (!isObject$1(input)) {
 			payload.issues.push({
 				expected: "object",
 				code: "invalid_type",
@@ -22005,12 +22010,7 @@ function date(params) {
 *  Copyright (c) 2025 Michael Mclaughlin <M8ch88l@gmail.com>
 *  MIT Licence
 */
-var EXP_LIMIT = 9e15;
-var MAX_DIGITS = 1e9;
-var NUMERALS = "0123456789abcdef";
-var LN10 = "2.3025850929940456840179914546843642076011014886287729760333279009675726096773524802359972050895982983419677840422862486334095254650828067566662873690987816894829072083255546808437998948262331985283935053089653777326288461633662222876982198867465436674744042432743651550489343149393914796194044002221051017141748003688084012647080685567743216228355220114804663715659121373450747856947683463616792101806445070648000277502684916746550586856935673420670581136429224554405758925724208241314695689016758940256776311356919292033376587141660230105703089634572075440370847469940168269282808481184289314848524948644871927809676271275775397027668605952496716674183485704422507197965004714951050492214776567636938662976979522110718264549734772662425709429322582798502585509785265383207606726317164309505995087807523710333101197857547331541421808427543863591778117054309827482385045648019095610299291824318237525357709750539565187697510374970888692180205189339507238539205144634197265287286965110862571492198849978748873771345686209167058";
-var PI = "3.1415926535897932384626433832795028841971693993751058209749445923078164062862089986280348253421170679821480865132823066470938446095505822317253594081284811174502841027019385211055596446229489549303819644288109756659334461284756482337867831652712019091456485669234603486104543266482133936072602491412737245870066063155881748815209209628292540917153643678925903600113305305488204665213841469519415116094330572703657595919530921861173819326117931051185480744623799627495673518857527248912279381830119491298336733624406566430860213949463952247371907021798609437027705392171762931767523846748184676694051320005681271452635608277857713427577896091736371787214684409012249534301465495853710507922796892589235420199561121290219608640344181598136297747713099605187072113499999983729780499510597317328160963185950244594553469083026425223082533446850352619311881710100031378387528865875332083814206171776691473035982534904287554687311595628638823537875937519577818577805321712268066130019278766111959092164201989380952572010654858632789";
-var DEFAULTS = {
+var EXP_LIMIT = 9e15, MAX_DIGITS = 1e9, NUMERALS = "0123456789abcdef", LN10 = "2.3025850929940456840179914546843642076011014886287729760333279009675726096773524802359972050895982983419677840422862486334095254650828067566662873690987816894829072083255546808437998948262331985283935053089653777326288461633662222876982198867465436674744042432743651550489343149393914796194044002221051017141748003688084012647080685567743216228355220114804663715659121373450747856947683463616792101806445070648000277502684916746550586856935673420670581136429224554405758925724208241314695689016758940256776311356919292033376587141660230105703089634572075440370847469940168269282808481184289314848524948644871927809676271275775397027668605952496716674183485704422507197965004714951050492214776567636938662976979522110718264549734772662425709429322582798502585509785265383207606726317164309505995087807523710333101197857547331541421808427543863591778117054309827482385045648019095610299291824318237525357709750539565187697510374970888692180205189339507238539205144634197265287286965110862571492198849978748873771345686209167058", PI = "3.1415926535897932384626433832795028841971693993751058209749445923078164062862089986280348253421170679821480865132823066470938446095505822317253594081284811174502841027019385211055596446229489549303819644288109756659334461284756482337867831652712019091456485669234603486104543266482133936072602491412737245870066063155881748815209209628292540917153643678925903600113305305488204665213841469519415116094330572703657595919530921861173819326117931051185480744623799627495673518857527248912279381830119491298336733624406566430860213949463952247371907021798609437027705392171762931767523846748184676694051320005681271452635608277857713427577896091736371787214684409012249534301465495853710507922796892589235420199561121290219608640344181598136297747713099605187072113499999983729780499510597317328160963185950244594553469083026425223082533446850352619311881710100031378387528865875332083814206171776691473035982534904287554687311595628638823537875937519577818577805321712268066130019278766111959092164201989380952572010654858632789", DEFAULTS = {
 	precision: 20,
 	rounding: 4,
 	modulo: 1,
@@ -22019,27 +22019,7 @@ var DEFAULTS = {
 	minE: -EXP_LIMIT,
 	maxE: EXP_LIMIT,
 	crypto: false
-};
-var inexact;
-var quadrant;
-var external = true;
-var decimalError = "[DecimalError] ";
-var invalidArgument = decimalError + "Invalid argument: ";
-var precisionLimitExceeded = decimalError + "Precision limit exceeded";
-var cryptoUnavailable = decimalError + "crypto unavailable";
-var tag = "[object Decimal]";
-var mathfloor = Math.floor;
-var mathpow = Math.pow;
-var isBinary = /^0b([01]+(\.[01]*)?|\.[01]+)(p[+-]?\d+)?$/i;
-var isHex = /^0x([0-9a-f]+(\.[0-9a-f]*)?|\.[0-9a-f]+)(p[+-]?\d+)?$/i;
-var isOctal = /^0o([0-7]+(\.[0-7]*)?|\.[0-7]+)(p[+-]?\d+)?$/i;
-var isDecimal = /^(\d+(\.\d*)?|\.\d+)(e[+-]?\d+)?$/i;
-var BASE = 1e7;
-var LOG_BASE = 7;
-var MAX_SAFE_INTEGER = 0x1fffffffffffff;
-var LN10_PRECISION = LN10.length - 1;
-var PI_PRECISION = PI.length - 1;
-var P = { toStringTag: tag };
+}, inexact, quadrant, external = true, decimalError = "[DecimalError] ", invalidArgument = decimalError + "Invalid argument: ", precisionLimitExceeded = decimalError + "Precision limit exceeded", cryptoUnavailable = decimalError + "crypto unavailable", tag = "[object Decimal]", mathfloor = Math.floor, mathpow = Math.pow, isBinary = /^0b([01]+(\.[01]*)?|\.[01]+)(p[+-]?\d+)?$/i, isHex = /^0x([0-9a-f]+(\.[0-9a-f]*)?|\.[0-9a-f]+)(p[+-]?\d+)?$/i, isOctal = /^0o([0-7]+(\.[0-7]*)?|\.[0-7]+)(p[+-]?\d+)?$/i, isDecimal = /^(\d+(\.\d*)?|\.\d+)(e[+-]?\d+)?$/i, BASE = 1e7, LOG_BASE = 7, MAX_SAFE_INTEGER = 0x1fffffffffffff, LN10_PRECISION = LN10.length - 1, PI_PRECISION = PI.length - 1, P = { toStringTag: tag };
 P.absoluteValue = P.abs = function() {
 	var x = new this.constructor(this);
 	if (x.s < 0) x.s = 1;
@@ -23990,17 +23970,19 @@ P[Symbol.toStringTag] = "Decimal";
 var Decimal = P.constructor = clone(DEFAULTS);
 LN10 = new Decimal(LN10);
 PI = new Decimal(PI);
-// node_modules/.pnpm/@alextheman+utility@6.0.1_zod@4.6.7/node_modules/@alextheman/utility/dist/index.js
+// node_modules/.pnpm/@alextheman+utility@6.2.1_zod@4.6.7/node_modules/@alextheman/utility/dist/index.js
 const FILE_PATH_REGEX_PATTERN = String.raw`(?<directory>.+)[\/\\](?<base>[^\/\\]+)`;
 RegExp(`^${FILE_PATH_REGEX_PATTERN}$`);
 new RegExp(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`);
 const PreReleaseType = {
 	ALPHA: "alpha",
 	BETA: "beta",
+	NEXT: "next",
 	RC: "rc"
 };
 const preReleaseOrder = {
-	rc: 3,
+	rc: 4,
+	next: 3,
 	beta: 2,
 	alpha: 1
 };
@@ -24497,7 +24479,7 @@ const az = {
 	}
 };
 var PreReleaseDataClass = class {
-	/** The pre-release type. Can be one of `alpha`, `beta`, or `rc`. */
+	/** The pre-release type. Can be one of `alpha`, `beta`, `next`, or `rc`. */
 	type;
 	/** The pre-release number. */
 	number;
@@ -24530,6 +24512,13 @@ var PreReleaseDataClass = class {
 				0
 			]);
 			case "beta": return new VersionNumber([
+				this.#major,
+				this.#minor,
+				this.#patch,
+				"next",
+				0
+			]);
+			case "next": return new VersionNumber([
 				this.#major,
 				this.#minor,
 				this.#patch,
@@ -24571,7 +24560,7 @@ var VersionNumber = class VersionNumber {
 			this.preRelease = input.preRelease;
 		} else if (typeof input === "string") {
 			const result = VERSION_NUMBER_REGEX.exec(input);
-			if (result === null) throw new DataError({ input }, "INVALID_VERSION", `"${input}" is not a valid version number. Version numbers must be of the format "X.Y.Z", "vX.Y.Z", "X.Y.Z-(alpha|beta|rc).A", or "vX.Y.Z-(alpha|beta|rc).A" where X, Y, Z, and A are non-negative integers.`);
+			if (result === null) throw new DataError({ input }, "INVALID_VERSION", `"${input}" is not a valid version number. Version numbers must be of the format "X.Y.Z", "vX.Y.Z", "X.Y.Z-(${Object.values(PreReleaseType).join("|")}).A", or "vX.Y.Z-(${Object.values(PreReleaseType).join("|")}).A" where X, Y, Z, and A are non-negative integers.`);
 			assertNotUndefined(result.groups);
 			const { major, minor, patch, preReleaseType, preReleaseNumber } = result.groups;
 			this.major = parseIntStrict(major);
@@ -24659,7 +24648,7 @@ var VersionNumber = class VersionNumber {
 		return 0;
 	}
 	/**
-	* Checks if the provided version numbers have the exact same major, minor, and patch numbers.
+	* Checks if the provided version numbers have the exact same major, minor, and patch numbers, and pre-release information.
 	*
 	* @param first - The first version number to compare.
 	* @param second - The second version number to compare.
@@ -24668,6 +24657,16 @@ var VersionNumber = class VersionNumber {
 	*/
 	static isEqual(first, second) {
 		return VersionNumber.compare(first, second) === 0;
+	}
+	/**
+	* Checks if the provided version number has the exact same major, minor, and patch numbers, and pre-release information as the current instance.
+	*
+	* @param comparator - The `VersionNumber` to compare against.
+	*
+	* @returns `true` if the provided version numbers have exactly the same major, minor, and patch numbers, and returns `false` otherwise.
+	*/
+	isEqual(comparator) {
+		return VersionNumber.isEqual(this, comparator);
 	}
 	/**
 	* Get a formatted string representation of the current version number
