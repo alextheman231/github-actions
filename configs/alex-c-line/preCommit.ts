@@ -1,8 +1,6 @@
 import type { PreCommitConfig } from "alex-c-line/configs";
 
-import { scripts } from "package.json" with { type: "json" };
-
-const preCommitConfig: PreCommitConfig<keyof typeof scripts> = {
+const preCommitConfig: PreCommitConfig = {
   packageManager: "pnpm",
   steps: [
     "build",
