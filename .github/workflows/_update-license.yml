@@ -1,0 +1,16 @@
+name: Update License (Internal)
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: 0 0 2 1 *
+
+jobs:
+  update-dependencies:
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/update-license.yml
+    secrets:
+      APP_PRIVATE_KEY: ${{ secrets.ALEX_UP_BOT_PRIVATE_KEY }}
+    with:
+      CLIENT_ID: ${{ vars.ALEX_UP_BOT_CLIENT_ID }}
