@@ -75,7 +75,7 @@ jobs:
           strict-version-resolution: false
 
       - name: Prepare a release
-        run: alex-c-line template release create patch --content "- Update license"
+        run: alex-c-line template release-note create patch --content "- Update license" --update-version
 
       - name: Get package metadata for release commit message
         id: package-metadata
