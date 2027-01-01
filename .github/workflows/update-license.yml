@@ -21,7 +21,6 @@ on:
 
 jobs:
   update-dependencies:
-    if: ${{ github.repository == 'alextheman231/utility' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write

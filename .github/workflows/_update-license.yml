@@ -6,6 +6,7 @@ on:
 
 jobs:
   update-dependencies:
+    if: ${{ github.repository == 'alextheman231/github-actions'}}
     permissions:
       contents: write
       pull-requests: write
