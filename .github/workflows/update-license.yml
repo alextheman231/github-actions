@@ -1,0 +1,101 @@
+name: Update License
+on:
+  workflow_call:
+    inputs:
+      CLIENT_ID:
+        type: string
+        required: true
+      node-version:
+        description: The Node version to use
+        type: string
+        required: false
+        default: "22"
+      body-path:
+        description: The path to the pull request body
+        type: string
+        required: false
+        default: .github/PULL_REQUEST_TEMPLATE/low_risk.md
+    secrets:
+      APP_PRIVATE_KEY:
+        required: true
+
+jobs:
+  update-dependencies:
+    if: ${{ github.repository == 'alextheman231/utility' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout the repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: ${{ inputs.node-version }}
+
+      - name: Install license
+        uses: $/composite/safe-npm-dependency-global-install
+        with:
+          package-name: license
+          dependency-group: devDependencies
+          strict-version-resolution: false
+
+      - name: Get alex-up-bot GitHub token
+        id: app-token
+        uses: actions/create-github-app-token@v3.5.0
+        with:
+          client-id: ${{ inputs.CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Setup GitHub user
+        uses: $/composite/configure-github-bot-user
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        with:
+          app-slug: ${{ steps.app-token.outputs.app-slug }}
+
+      - name: Update the license
+        run: license MIT --name alextheman231
+
+      - name: Commit the new license
+        uses: $/composite/commit-changes
+        with:
+          message: Update license
+
+      - name: Install alex-c-line
+        uses: $/composite/safe-npm-dependency-global-install
+        with:
+          package-name: alex-c-line
+          dependency-group: devDependencies
+          strict-version-resolution: false
+
+      - name: Prepare a release
+        run: alex-c-line template release create patch --content "- Update license"
+
+      - name: Get package metadata for release commit message
+        id: package-metadata
+        uses: $/composite/get-package-metadata
+
+      - name: Commit the release preparation
+        uses: $/composite/commit-changes
+        with:
+          message: ${{ steps.package-metadata.outputs.package-version }}
+
+      - name: Create Pull Request
+        id: pull-request
+        uses: peter-evans/create-pull-request@v8.1.4
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          branch: alex-up-bot/update-license
+          base: main
+          title: Update license
+          body-path: ${{ inputs.body-path }}
+          labels: |
+            low risk
+            documentation

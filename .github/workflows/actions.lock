@@ -19,6 +19,7 @@ workflows:
         - 'actions/create-github-app-token@v3.5.0'
         - 'actions/setup-node@v7.2.0'
         - 'pnpm/action-setup@v6.1.1'
+    '.github/workflows/_update-license.yml': []
     '.github/workflows/actions-ci.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/create-github-app-token@v3.5.0'
@@ -114,6 +115,11 @@ workflows:
         - 'hashicorp/setup-terraform@v4.0.1'
         - 'peter-evans/create-pull-request@v8.1.4'
         - 'pnpm/action-setup@v6.1.1'
+    '.github/workflows/update-license.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'actions/create-github-app-token@v3.5.0'
+        - 'actions/setup-node@v7.2.0'
+        - 'peter-evans/create-pull-request@v8.1.4'
     '.github/workflows/version-change-ci.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v7.2.0'
