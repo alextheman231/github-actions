@@ -8,7 +8,7 @@
     "url": "git+https://github.com/AlexMan123456/github-actions.git"
   },
   "sideEffects": false,
-  "license": "ISC",
+  "license": "MIT",
   "author": "alextheman",
   "type": "module",
   "main": "index.js",
