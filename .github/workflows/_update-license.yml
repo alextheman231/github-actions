@@ -5,7 +5,7 @@ on:
     - cron: 0 0 2 1 *
 
 jobs:
-  update-dependencies:
+  update-license:
     if: ${{ github.repository == 'alextheman231/github-actions'}}
     permissions:
       contents: write
