@@ -1,6 +1,6 @@
 {
   "name": "github-actions",
-  "version": "14.9.5",
+  "version": "14.10.0",
   "description": "Common GitHub Actions used across my repositories.",
   "homepage": "https://github.com/AlexMan123456/github-actions#readme",
   "repository": {
@@ -52,4 +52,3 @@
     "zod": "4.6.7"
   }
 }
-
